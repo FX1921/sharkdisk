@@ -1,0 +1,1075 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharkDisk</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<style>
+*{box-sizing:border-box}
+body{overflow-x:hidden;background:#f5f5f5;color:#111;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;margin:0;line-height:1.5;font-size:14px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:212px;flex:0 0 212px;background:#fafafa;border-right:1px solid #e3e3e3;padding:26px 16px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:11px;margin:2px 4px 36px}.logo img{width:46px;height:46px;border-radius:10px;display:block;background:transparent}.logo b{font-size:22px;display:block;line-height:1.05;letter-spacing:-.3px}.logo span{font-size:8.5px;letter-spacing:1.6px;color:#888;white-space:nowrap}
+.tabs{display:flex;flex-direction:column;gap:5px}
+.tab{display:flex;align-items:center;gap:13px;border-radius:9px;padding:12px 15px;cursor:pointer;font-size:15px}
+.tab svg{width:21px;height:21px;flex:0 0 21px}.tab:hover{background:#efefef}.tab.on{background:#171717;color:#fff;font-weight:600}
+.sidefoot{margin-top:auto;color:#555;font-size:13px}
+.sidelink{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:9px;cursor:pointer;font-size:14px;color:#222}
+.sidelink svg{width:19px;height:19px}.sidelink .arr{margin-left:auto;color:#888}
+.sidelink.set{background:#efefef;margin-bottom:14px}.sidelink:hover{background:#e9e9e9}
+.sidecopy{border-top:1px solid #e7e7e7;margin-top:12px;padding:13px 6px 0;color:#777;font-size:12px;line-height:1.7}
+.main{flex:1;min-width:0;padding:24px 30px 0}
+.topbar{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px}
+.pagetitle{font-size:27px;font-weight:750;margin:0;line-height:1.2}.pagesub{color:#666;font-size:13.5px;margin:5px 0 0}
+.topright{margin-left:auto;display:flex;align-items:center;gap:10px;padding-top:3px}
+.diskpill{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ddd;border-radius:9px;padding:8px 13px;font-size:13.5px;white-space:nowrap}
+.refresh{width:36px;height:36px;border-radius:50%;padding:0;background:#fff;color:#111;border:1px solid #ddd;font-size:17px}
+.searchbox{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #ddd;border-radius:9px;padding:0 12px}
+.searchbox input{border:0!important;outline:none!important;padding:9px 0!important;width:210px;font-size:13.5px}
+.card{background:#ffffff;border:1px solid #e2e2e2;border-radius:13px;padding:20px 22px;margin:0 0 16px}
+.card h3{margin:0 0 14px;font-size:16.5px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:14px}
+button{background:#171717;color:#fff;border:1px solid #171717;border-radius:9px;padding:10px 22px;font-size:14.5px;cursor:pointer;font-family:inherit;font-weight:600}
+button.ghost{background:#fff;color:#111;border-color:#d5d5d5;font-weight:500}button:disabled{opacity:.45;cursor:wait}
+input[type=text],input[type=number],select,textarea{padding:9px 11px;border:1px solid #d5d5d5;border-radius:8px;background:#fff;font-size:14px;font-family:inherit}
+input[type=checkbox],input[type=radio]{accent-color:#171717;width:16px;height:16px;vertical-align:-3px}
+label{font-size:14px}.sub{color:#777;font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.hide{display:none!important}.modalbg.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 9px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
+th{color:#666;font-weight:500;background:#fafafa}#swRows td:nth-child(4){white-space:nowrap}#tab-super table{table-layout:fixed}#tab-super th:nth-child(1){width:38px}#tab-super th:nth-child(2){width:31%}#tab-super th:nth-child(3){width:19%}#tab-super th:nth-child(4){width:9%}#tab-super th:nth-child(5){width:27%}#tab-super th:nth-child(6){width:14%}.pathcell{word-break:break-all;color:#444}
+.tag{border:1px solid #bbb;border-radius:999px;padding:1px 8px;font-size:11.5px;white-space:nowrap;background:#fff}
+.safe{background:#f0f0f0}.keep{background:#171717;color:#fff}.rev{background:#e8e8e8}.sys{background:#ddd}
+pre{background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:14px 16px;font-size:13px;white-space:pre-wrap}
+.big{font-size:19px;font-weight:700}
+.modegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.modecard{position:relative;border:1px solid #e0e0e0;border-radius:11px;padding:18px;cursor:pointer;background:#fff;display:block}
+.modecard input{position:absolute;opacity:0}.modecard .mico{line-height:1;display:block;margin-bottom:13px}.modecard .mico svg{width:29px;height:29px}
+.modecard b{font-size:16px;display:block;margin-bottom:5px}.modecard small{color:#777;font-size:12.5px;line-height:1.55;display:block}
+.modecard .radio{position:absolute;top:16px;right:16px;width:19px;height:19px;border:1.5px solid #bbb;border-radius:50%}
+.modecard:has(input:checked){background:#f0f0f0;border-color:#171717}
+.modecard:has(input:checked) .radio{background:#171717;border-color:#171717;color:#fff;text-align:center;font-size:12px;line-height:17px}
+.modecard:has(input:checked) .radio:after{content:"✓"}
+.drivegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.drivecard{border:1px solid #e2e2e2;border-radius:11px;padding:16px 18px;cursor:pointer;background:#fff;display:block;position:relative}
+.drivecard input{position:absolute;top:16px;right:16px}
+.drivecard:has(input:checked){border-color:#171717;background:#fafafa}
+.drivehead{display:flex;align-items:center;gap:9px;font-size:15px}.drivehead b{font-size:16px}
+.driveico{font-size:19px}.usedpill{margin-left:auto;margin-right:26px;background:#f0f0f0;border-radius:6px;padding:3px 9px;font-size:12px;color:#444;white-space:nowrap}
+.drivebar{display:block;height:11px;background:#e7e7e7;border-radius:99px;margin:14px 0 9px;overflow:hidden}
+.drivebar i{display:block;height:100%;background:#2b2b2b;border-radius:99px}
+.bottombar{display:flex;align-items:center;gap:14px;border-top:1px solid #eee;margin-top:14px;padding-top:15px}
+.bottombar .grow{flex:1}
+.healthtop{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:12px}
+.ringwrap{text-align:center;flex:0 0 104px}
+.ring{width:102px;height:102px;border-radius:50%;background:conic-gradient(#171717 calc(var(--p)*1%),#e5e5e5 0);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.ringin{width:84px;height:84px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringin b{font-size:32px;line-height:1}.ringin span{color:#666;font-size:12.5px;margin-top:3px}
+.gradepill{display:inline-block;background:#171717;color:#fff;border-radius:99px;padding:2px 15px;font-size:12.5px;margin-top:-13px;position:relative}
+.diskinfo{flex:1.2;min-width:155px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#43a047}
+.metric{flex:1 1 96px;min-width:0;text-align:center;border-left:1px solid #eee;padding-left:12px}
+.metricico{font-size:19px;line-height:1.15}.metricval{font-size:20px;font-weight:750;margin:5px 0 2px;white-space:nowrap}.metricval small{font-size:13px;font-weight:500}
+.healthgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
+.healthgrid .card{margin-bottom:12px;padding:14px 16px}.healthgrid .scrollbox{max-height:190px}.healthgrid .hist{height:64px;margin:8px 0 4px}#tab-health .card{margin-bottom:12px}details.fold{border:1px solid #e2e2e2;border-radius:11px;background:#fff;padding:10px 16px;margin:0 0 10px}details.fold summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:2px 0}details.fold .scrollbox{max-height:240px}.featmodal{max-width:640px;max-height:88vh;overflow:auto}.featfield{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}.featfield label{min-width:92px;color:#444}.featfield select,.featfield input{flex:1;min-width:160px}.pill{background:#efefef;border-radius:99px;padding:2px 10px;font-size:12px;white-space:nowrap}.pill.bad{background:#171717;color:#fff}
+.scrollbox{max-height:300px;overflow:auto}.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:7px 18px;font-size:13.5px;margin:10px 0}
+.prog{height:14px;border:1px solid #bbb;border-radius:99px;overflow:hidden;background:#fff}.prog>div{height:100%;background:#171717;width:0}
+.hist{display:flex;align-items:flex-end;gap:7px;height:120px;margin:14px 0 6px;border-bottom:1px solid #ddd}
+.hist .col{flex:1;text-align:center;font-size:11px;color:#555}.hist .colbar{background:#222;min-height:2px;margin:0 auto;width:72%}.hist .col.err .colbar{background:#999}
+.diskmeta{display:flex;align-items:center;gap:12px;margin-bottom:15px;font-size:15px}
+.diskmeta-r{margin-left:auto;color:#444;font-size:13.5px;white-space:nowrap}.diskmeta-r i{display:inline-block;width:1px;height:14px;background:#ccc;margin:0 13px;vertical-align:-2px}
+.bar{display:flex;height:132px;border-radius:10px;overflow:hidden;border:1px solid #ddd;background:#fff;gap:3px}
+.seg{position:relative;background:#f1f1f1;padding:17px 18px;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.seg.sysseg{background:#c9c9c9;align-items:center;justify-content:center;text-align:center;color:#222}
+.seghead{display:flex;gap:11px;align-items:flex-start}.seghead b{font-size:17px;display:block;line-height:1.25}.seghead small{color:#555;font-size:13.5px}
+.segused{margin-top:auto;height:52px;background:#e3e3e3;border-radius:7px;position:relative;overflow:hidden}
+.segused i{position:absolute;inset:0 auto 0 0;background:#2c2c2c}
+.segused span{position:absolute;left:13px;bottom:8px;color:#fff;font-size:12.5px;white-space:nowrap;text-shadow:0 1px 2px #0008}
+.legend{display:flex;gap:22px;align-items:center;margin:13px 2px 2px;color:#555;font-size:13px;flex-wrap:wrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}.sw.dark{background:#2c2c2c}.sw.light{background:#e3e3e3}.sw.mid{background:#aaa}
+.legend-r{margin-left:auto}
+.expandrow{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.expandrow select{padding:11px 10px;min-width:140px;flex:1}.expandrow input[type=range]{flex:1.2;min-width:130px;accent-color:#171717;height:28px;cursor:pointer;pointer-events:auto}.swimg{width:30px;height:30px;border-radius:8px;margin-right:10px;vertical-align:middle;object-fit:contain;background:#fff}.expandrow input[type=number]{width:78px;padding:11px 10px}.expandrow button{padding:11px 18px;white-space:nowrap}
+.expandinfo{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;margin-top:16px;padding-top:13px;color:#555;font-size:13px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.featcard{border:1px solid #e2e2e2;border-radius:11px;padding:17px;display:flex;gap:12px;align-items:flex-start;background:#fff;min-height:86px;cursor:pointer;text-align:left;color:#111;font-weight:400;width:100%}.featcard:hover{border-color:#171717;background:#fafafa}.featcard:active{transform:scale(.985);background:#f0f0f0}.featcard:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.featico{width:38px;height:38px;flex:0 0 38px;background:#f1f1f1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.featcard b{font-size:14.5px;display:block}.featcard small{color:#888;font-size:12px;line-height:1.5;display:block;margin-top:3px}
+.featarr{margin-left:auto;align-self:flex-end;color:#777}
+.swsummary{display:flex;align-items:center;gap:16px}.swsummary .layers{width:48px;height:48px;background:#f1f1f1;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:23px}
+.swsummary-r{margin-left:auto;display:flex;gap:0;align-items:center;font-size:16px;white-space:nowrap}
+.swsummary-r span{padding:0 20px}.swsummary-r span+span{border-left:1px solid #ddd}
+.swtoolbar{display:flex;align-items:center;gap:14px;padding-bottom:13px;border-bottom:1px solid #eee}
+.swico{display:inline-flex;width:30px;height:30px;border-radius:8px;background:#222;color:#fff;align-items:center;justify-content:center;font-weight:700;margin-right:10px;vertical-align:middle}
+.warncard{display:flex;gap:16px;align-items:flex-start}.warnico{width:42px;height:42px;flex:0 0 42px;border:1.5px solid #999;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.terms{border:1px solid #e2e2e2;border-radius:11px;padding:6px 18px 12px;margin-top:14px}
+.opt{border-bottom:1px dashed #ddd;padding:12px 2px}.opt:last-child{border-bottom:0}
+.opt small{color:#777;display:block;margin-top:4px;line-height:1.6}.perm{display:inline-block;background:#f0f0f0;border:1px solid #ccc;border-radius:99px;padding:1px 9px;font-size:12px;margin-left:8px}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:#fff;border-radius:13px;box-shadow:0 12px 48px rgba(0,0,0,.25);padding:26px;max-width:560px;width:92%}
+.modal h3{margin-top:0}.modal .path{word-break:break-all;background:#fafafa;border:1px solid #e2e2e2;border-radius:8px;padding:10px;font-size:13px}
+.statusbar{display:flex;gap:18px;align-items:center;border-top:1px solid #e2e2e2;margin-top:4px;padding:11px 2px 13px;color:#666;font-size:12.5px}
+.statusbar .log{margin-left:auto;cursor:pointer;color:#444}
+button.diskpill{font-weight:500;cursor:pointer;color:#111}
+button.diskpill:hover{border-color:#171717}
+.tab:focus-visible,.sidelink:focus-visible,.statusbar .log:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.seg{cursor:pointer}.seg:hover{filter:brightness(.97)}.seg.sel{outline:3px solid #171717;outline-offset:-3px}
+.legend button{padding:4px 12px;font-size:12.5px}
+.panelmodal{max-width:680px;max-height:88vh;overflow:auto}
+.setrow{display:flex;align-items:center;gap:12px;margin:14px 0;flex-wrap:wrap}.setrow label{min-width:170px}.setrow select,.setrow input[type=number]{min-width:150px}
+.logpre{max-height:46vh;overflow:auto;font-size:12px}
+.helpsec{border-top:1px solid #eee;padding:10px 0}.helpsec:first-of-type{border-top:0}
+@media(max-width:900px){.healthgrid,.drivegrid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.healthtop{flex-wrap:wrap}.metric{border-left:0}}
+@media(max-width:760px){.sidebar{width:74px;flex-basis:74px;padding:18px 10px}.logo b,.logo span,.tab span,.sidelink span,.sidecopy{display:none}.main{padding:18px 14px 0}.modegrid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="layout"><aside class="sidebar">
+ <div class="logo"><img src="/icon.png" alt="Shark"><div><b>SharkDisk</b><span>DISK MANAGEMENT</span></div></div>
+ <nav class="tabs">
+  <div class="tab on" data-t="scan" role="button" tabindex="0" data-action="tab-scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 3l3 3-6.5 6.5-3-3z"/><path d="M10 10L4 20M7 12l-3 8M13 13l-1 7M16 12l2 6"/></svg><span>扫盘清理</span></div>
+  <div class="tab" data-t="health" role="button" tabindex="0" data-action="tab-health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.3-9-9c-1.2-3 .8-6.5 4-6.5 2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.2 0 5.2 3.5 4 6.5-2 4.7-9 9-9 9z"/><path d="M4 12h4l1.5-3 3 6 1.5-3h6"/></svg><span>健康检查</span></div>
+  <div class="tab" data-t="part" role="button" tabindex="0" data-action="tab-part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>分区调整</span></div>
+  <div class="tab" data-t="super" role="button" tabindex="0" data-action="tab-super"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span>超级清理</span></div>
+ </nav>
+ <div class="sidefoot">
+  <div class="sidelink set" role="button" tabindex="0" data-action="open-settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>设置</span><span class="arr">›</span></div>
+  <div class="sidelink" role="button" tabindex="0" data-action="open-help" onclick="openHelp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>帮助中心</span></div>
+  <div class="sidecopy">© SharkDisk<br>让磁盘管理更简单</div>
+ </div>
+</aside><main class="main">
+<div class="topbar"><div><h1 class="pagetitle" id="pageTitle">扫盘清理</h1><p class="pagesub" id="pageSub">扫描并清理系统垃圾文件，释放磁盘空间，让电脑恢复流畅</p></div>
+ <div class="topright">
+  <button type="button" class="diskpill" id="topDisk" data-action="disk-pill" title="查看/切换磁盘" onclick="diskPill()">▭ <span id="topDiskLabel">磁盘 · 读取中</span><span>⌄</span></button>
+  <div class="searchbox hide" id="topSearch">⌕<input type="text" id="swFilter" placeholder="搜索软件名称 / 发布商…" oninput="renderSw()"></div>
+  <button class="refresh" title="刷新当前页数据" data-action="refresh" onclick="refreshTop()">↻</button>
+ </div></div>
+
+<section id="tab-scan">
+ <div class="card"><h3>扫描范围</h3>
+  <div class="modegrid">
+   <label class="modecard"><input type="radio" name="mode" value="quick" checked><span class="radio"></span><span class="mico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span><b>快速扫描</b><small>仅扫描常见垃圾位置，速度更快</small></label>
+   <label class="modecard"><input type="radio" name="mode" value="deep"><span class="radio"></span><span class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><b>深度扫描</b><small>扫描更多系统与应用缓存，推荐</small></label>
+   <label class="modecard"><input type="radio" name="mode" value="full"><span class="radio"></span><span class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 17l1.6-8A2 2 0 0 1 7.6 7.4h8.8a2 2 0 0 1 2 1.6L20 17z"/><path d="M3 17h18v2.5H3z"/></svg></span><b>全盘扫描</b><small>全面扫描所有文件，耗时较长</small></label>
+  </div>
+  <div class="drivegrid" id="drives" style="margin-top:14px"></div>
+  <div class="row"><input type="text" id="folder" size="42" placeholder="或输入文件夹路径，如 D:\下载" onkeydown="if(event.key==='Enter')addFolder()">
+  <button class="ghost" onclick="addFolder()">加入</button><span class="sub" id="picked"></span>
+  <span style="flex:1"></span><span class="sub" id="scanMsg"></span>
+  <button id="scanBtn" onclick="scan()">开始扫描</button></div>
+ </div>
+ <div class="card hide" id="scanResult">
+  <div class="cardhead"><h3 style="margin:0">垃圾文件</h3><span class="sub" id="rowCount"></span></div>
+  <p class="sub">细扫结果：逐个文件勾选要删的。软件已自动识别并勾选不重要的文件，你可以自己增减勾选；勾到特别重要的文件会弹窗警告，请谨慎处理。勾完文件后，再看下方第 4 步的系统级清理选项。</p>
+  <p class="sub" id="scanSummary"></p><p id="catSummary"></p>
+  <div class="row"><span>只看：</span><select id="catFilter" onchange="renderRows()">
+   <option value="all">全部文件</option><option value="safe">不重要·可清</option>
+   <option value="review">待确认</option><option value="keep">重要·不要删</option>
+   <option value="sys">系统垃圾·走系统清理</option></select>
+  <input type="text" id="pathSearch" size="30" placeholder="搜文件路径/文件名" oninput="renderRows()"></div>
+  <div style="max-height:460px;overflow:auto"><table>
+   <thead><tr><th></th><th>大小</th><th>重要性</th><th>文件</th><th>说明</th></tr></thead>
+   <tbody id="rows"></tbody></table></div>
+  <div class="bottombar"><span>🗑</span><span id="selInfo"></span><span class="grow"></span>
+  <button class="ghost" onclick="tickSafe(true)">全选不重要的</button>
+  <button class="ghost" onclick="tickSafe(false)">取消全选</button>
+  <button onclick="cleanup()">🧹 开始清理</button></div>
+  <div id="sysOpts"></div><pre class="hide" id="cleanResult"></pre>
+ </div>
+</section>
+
+<section id="tab-health" class="hide">
+ <div class="row" style="margin:0 0 12px"><span class="sub" style="flex:1">只读专业检查：评分 · SMART · 温度/磨损/通电 · 坏道。读不到显示「未暴露」，不伪造 0。</span><button id="healthBtn" onclick="health()">检查硬盘健康</button></div>
+ <div id="healthCards"><div class="card healthtop">
+  <div class="ringwrap"><div class="ring" style="--p:0"><div class="ringin"><b>--</b><span>健康度</span></div></div><span class="gradepill">待检查</span></div>
+  <div class="diskinfo"><div class="big">▭ 磁盘</div><p class="sub">点「检查硬盘健康」读取真机 SMART、温度、磨损与通电数据。</p><p><span class="dot"></span> 就绪 · 只读检测</p></div>
+  <div class="metric"><div class="metricico">♨</div><div class="sub">当前温度</div><div class="metricval">--°C</div><div class="sub">待检查</div></div>
+  <div class="metric"><div class="metricico">◐</div><div class="sub">已用磨损 (Wear)</div><div class="metricval">--%</div><div class="sub">待检查</div></div>
+  <div class="metric"><div class="metricico">◷</div><div class="sub">通电时长</div><div class="metricval">-- <small>小时</small></div><div class="sub">待检查</div></div>
+  <div class="metric"><div class="metricico">⏻</div><div class="sub">通电次数</div><div class="metricval">-- <small>次</small></div><div class="sub">待检查</div></div>
+ </div></div>
+ <div class="card hide" id="surfaceCard"><div class="cardhead"><h3 style="margin:0">坏道检测</h3><span class="sub">只读表面扫描</span></div>
+  <details class="fold" style="border:0;padding:0;margin:6px 0"><summary class="sub" style="font-weight:500">说明：逐块只读、绝不写入（点开看）</summary>
+  <p class="sub">统计每块延迟、慢块和读不出的坏块，绝不写入、不修复、不删数据。快速抽检=全盘均匀抽样（几分钟）；完整=逐块读（大盘可能数小时）。打开物理盘通常需管理员权限，没权限如实报错。先点「检查硬盘健康」拿到磁盘号。</p></details>
+  <div class="row" style="margin:8px 0"><label>磁盘 <select id="surfaceDisk"><option value="">先做健康检查</option></select></label>
+  <label><input type="radio" name="surfaceMode" value="quick" checked> 快速抽检</label>
+  <label><input type="radio" name="surfaceMode" value="full"> 完整逐块</label>
+  <label>块 <select id="surfaceBlock"><option value="256">256 KB</option>
+   <option value="1024" selected>1 MB</option><option value="4096">4 MB</option></select></label></div>
+  <div id="surfaceResult" class="hide">
+   <div class="prog"><div id="surfaceBar"></div></div>
+   <p id="surfaceStats" style="margin:8px 0"></p>
+   <div class="hist" id="surfaceHist"></div>
+   <div id="surfaceTables"></div>
+  </div>
+  <div class="bottombar" style="margin-top:8px;padding-top:10px"><span class="sub" id="surfaceMsg">快速抽检约几分钟，完整视盘大小</span><span class="grow"></span>
+  <button class="ghost hide" id="surfaceCancel" onclick="surfaceCancel()">取消检测</button>
+  <button id="surfaceStart" onclick="surfaceStart()">◎ 开始检测</button></div>
+ </div>
+</section>
+
+<section id="tab-part" class="hide">
+ <div class="card">
+  <div class="diskmeta" id="diskMeta"><b>▭ 磁盘</b><span class="sub">正在读取真机分区…</span></div>
+  <div class="row hide" id="diskRow" style="margin-top:0"><label>磁盘 <select id="diskSel" onchange="pickDisk()"></select></label>
+  <button class="ghost" onclick="loadLayout()">刷新真机布局</button>
+  <span class="sub" id="layoutMsg">正在读取真机分区…</span></div>
+  <div class="bar" id="bar"></div>
+  <div class="legend" id="legend"></div>
+ </div>
+ <div class="card"><div class="row" style="margin:0 0 14px"><h3 style="margin:0">一键扩盘</h3><span class="sub">将未分配或其它分区的空间快速扩给目标分区</span></div>
+  <div class="expandrow"><select id="donor" onchange="render()"></select><span>的空间扩给</span>
+  <select id="target" onchange="render()"></select>
+  <input type="range" id="amountSlider" min="1" max="100" step="1" value="50" title="拖动选择扩容大小"
+   oninput="$('amount').value=this.value;render()">
+  <input type="number" id="amount" value="50" min="1" oninput="$('amountSlider').value=Math.min(+$('amountSlider').max,Math.max(1,+this.value||1));render()"><span>GB</span>
+  <button onclick="autoExtend()">一键扩盘</button>
+  <button class="ghost" onclick="resetExpand()">重置</button></div>
+  <div class="expandinfo"><span>ⓘ <span id="expandInfo">选好供体、目标和大小后生成计划</span></span><span>🛡 操作前将校验分区表，安全可靠</span></div>
+  <pre id="plan" style="margin-top:14px">选好供体、目标和大小，点「一键扩盘」生成执行计划。</pre>
+ </div>
+ <div class="grid" id="feat" style="margin-bottom:16px"></div>
+ <div class="card">  <div class="terms"><h3>执行确认（全部满足才能准备 PE 执行）</h3>
+   <div class="opt"><label><input type="checkbox" id="gateBackup" onchange="gateStatus()"> <b>重要数据已备份</b></label>
+   <small>分区移动有风险，备份是最后一道保险。</small></div>
+   <div class="opt"><label><input type="checkbox" id="gateClean" onchange="gateStatus()"> <b>已关闭快速启动，完全关机过</b></label>
+   <small>快速启动/休眠会让磁盘状态不一致，执行前必须完全关机一次。</small></div>
+   <div class="opt"><label>输入确认短语 <input type="text" id="gatePhrase" size="14" placeholder="执行分区" oninput="gateStatus()"></label>
+   <small>亲手输入「执行分区」四个字。</small></div>
+  </div>
+  <div class="row"><button onclick="preparePE()">准备 PE 执行</button>
+  <span class="sub" id="gateMsg">生成执行包后，重启进入 PE 自动执行；断电可续跑，可回滚。</span></div>
+  <pre class="hide" id="peResult"></pre>
+ </div>
+</section>
+
+<section id="tab-super" class="hide">
+ <div class="card swsummary"><span class="layers">⧉</span>
+  <div><b style="font-size:16.5px">已安装软件</b><div class="sub" id="swCount">软件深度清理（全部已装软件）· 打开本页自动扫描</div></div>
+  <div class="swsummary-r"><span id="swSelTop">已选 0 项</span><span id="swFree">预计释放 0 KB</span></div>
+ </div>
+ <div class="card">
+  <div class="swtoolbar"><label><input type="checkbox" id="swAll" onchange="swTickVisible(this.checked)"> <b>全选（当前列表）</b></label>
+   <span class="sub" id="swSel">已选 0 / 0 项</span><span class="sub" id="swMsg"></span>
+   <span style="flex:1"></span>
+   <button class="ghost" id="swScanBtn" onclick="swScan()">扫描全部已装软件</button>
+   <label class="sub">⇅ <select id="swSort" onchange="sortSw()"><option value="size">按大小排序</option><option value="name">按名称排序</option></select></label></div>
+  <div style="max-height:460px;overflow:auto"><table>
+   <thead><tr><th></th><th>软件名称</th><th>发布商</th><th>大小</th><th>安装位置</th><th>版本</th></tr></thead>
+   <tbody id="swRows"></tbody></table></div>
+  <div class="bottombar"><span class="sub" id="swShow">显示 0 / 0 个软件</span><span class="grow"></span>
+  <button class="ghost" onclick="swTick(false)">取消选择</button>
+  <button onclick="swExec()">🗑 深度清理勾选软件</button></div>
+  <pre class="hide" id="swResult"></pre>
+ </div>
+ <div class="card warncard"><span class="warnico">!</span>
+  <div><b>请注意</b>　深度清理将卸载所选软件并删除其残留文件、缓存与注册表信息，操作不可恢复。<br>
+  <span class="sub">重要数据请提前备份，已选软件将不再保留。删卸载注册表项、强删安装目录文件、清服务/驱动/计划任务/启动项残留；被内核自保护挡住的如实报告，不假报已删。</span></div>
+  <span class="sub" style="margin-left:auto;white-space:nowrap">🛡 清理前请确认授权，安全可靠</span>
+ </div>
+ <div class="card"><h3>🔥 超级清理（最高权限）授权</h3>
+  <p class="sub">🚨 强警告：勾选 + 授予最高权限后，<b>任何文件都能清</b>，包括系统重要文件；正被占用/运行的文件会<b>强制关闭占用进程、当时强删</b>（不重启再删）。删错可能导致系统损坏、程序打不开、数据不可恢复。关键系统进程（lsass/csrss 等）拒绝杀，会如实报告。每一步都写日志。</p>
+  <p class="sub">要删的文件路径，一行一个（可从扫盘结果里复制重要/系统文件路径过来）：</p>
+  <textarea id="superPaths" rows="4" style="width:100%" placeholder="C:\Windows\System32\某个文件.dll"></textarea>
+  <div class="terms"><h3>授权（全部勾选/填写才能执行）</h3>
+   <div class="opt"><label><input type="checkbox" id="superGrant" onchange="superGateStatus()"> <b>授予最高权限</b></label><span class="perm">需管理员权限（UAC 提权）</span>
+   <small>功能：以最高权限强删勾选的任何文件（含系统/重要文件），TrustedInstaller 保护文件先接管权限再删。<br>后果：不可恢复；删系统文件可能让系统损坏。</small></div>
+   <div class="opt"><label><input type="checkbox" id="superForceKill" onchange="superGateStatus()"> <b>强制关闭占用进程</b></label><span class="perm">需管理员权限</span>
+   <small>功能：文件正被占用/运行时，找出占用进程并强制关闭，当时强删，不重启再删。<br>后果：被关程序未保存的数据会丢失；关键系统进程拒绝杀并报告。</small></div>
+   <div class="opt"><label><input type="checkbox" id="superSecond" onchange="superGateStatus()"> <b>二次确认</b></label>
+   <small>我确认要删上面勾选/填写的全部文件，知道后果不可恢复。</small></div>
+   <div class="opt"><label>输入确认短语 <input type="text" id="superPhrase" size="14" placeholder="超级清理" oninput="superGateStatus()" onkeydown="if(event.key==='Enter')superGateStatus(true)"></label>
+   <small>必须亲手输入「超级清理」四个字，输错不执行。</small></div>
+  </div>
+  <p class="sub" id="superGateMsg"></p><div class="row"><button class="ghost" onclick="superPlan()">先看计划（不删）</button>
+  <button class="ghost" onclick="superElevate()">管理员提权（UAC）</button>
+  <button onclick="superExec()">🔥 超级清理勾选文件</button></div>
+  <pre class="hide" id="superResult"></pre>
+  <h3 style="margin-top:24px">高级：按关键词全盘深扫残留</h3>
+  <p class="sub">全盘文件（隐藏/系统级都扫）+ 注册表 + 服务 + 驱动 + 计划任务 + 启动文件夹，关键词扫出来列清单勾选强卸。</p>
+  <div class="row"><label>关键词 <input type="text" id="rogueKw" size="34" value="360,qihoo,qihu,360safe,360sd,360se,zhudongfangyu,safemon,360tray"></label>
+  <label>扫描范围 <input type="text" id="rogueRoots" size="22" placeholder="留空=全盘，如 C:\"></label>
+  <button id="rogueScanBtn" onclick="rogueScan()">深度扫描</button><span class="sub" id="rogueMsg"></span></div>
+  <div class="row"><button class="ghost" onclick="rogueTick(true)">全选</button>
+  <button class="ghost" onclick="rogueTick(false)">取消全选</button><span id="rogueSel"></span>
+  <button onclick="rogueExec()">🔥 强卸勾选项</button></div>
+  <div style="max-height:420px;overflow:auto"><table>
+   <thead><tr><th></th><th>类型</th><th>名称/路径</th><th>详情</th></tr></thead>
+   <tbody id="rogueRows"></tbody></table></div>
+  <pre class="hide" id="rogueResult"></pre>
+ </div>
+</section>
+
+ <div class="statusbar"><span><span class="dot"></span> 就绪</span><span>|</span><span id="lastCheck">上次检查：—</span>
+ <span class="log" role="button" tabindex="0" data-action="open-logs" onclick="openLogs()">操作日志 ›</span></div>
+</main></div>
+  <div class="modalbg hide" id="featBg" onclick="if(event.target===this)closeFeat()"><div class="modal featmodal">
+  <h3 id="featTitle"></h3><p class="sub" id="featDesc"></p>
+  <div id="featFields"></div>
+  <div class="terms" style="margin-top:12px"><h3 style="margin:8px 0">安全门（执行前必须全部满足）</h3>
+   <div class="opt"><label><input type="checkbox" id="featBackup" onchange="featGateStatus()"> <b>重要数据已备份</b></label></div>
+   <div class="opt"><label><input type="checkbox" id="featClean" onchange="featGateStatus()"> <b>已关闭快速启动，完全关机过</b></label></div>
+   <div class="opt" id="featPhraseRow"><label>确认短语 <input type="text" id="featPhrase" size="14" placeholder="执行分区" oninput="featGateStatus()"></label>
+   <small>真正执行前亲手输入「执行分区」；生成计划不需要，也不会动磁盘。</small></div>
+  </div>
+  <pre class="hide" id="featResult" style="margin-top:12px"></pre>
+  <div class="row" style="justify-content:flex-end;margin-bottom:0">
+   <button class="ghost" onclick="closeFeat()">取消</button>
+   <button id="featPlanBtn" onclick="featPlan()">生成计划（不执行）</button></div>
+  </div></div>
+  <div class="modalbg hide" id="panelBg" onclick="if(event.target===this)closePanel()"><div class="modal panelmodal">
+  <h3 id="panelTitle"></h3><div id="panelBody"></div>
+  <div class="row" id="panelBtns" style="justify-content:flex-end;margin-bottom:0"></div></div></div>
+  <div class="modalbg hide" id="warnBg" onclick="if(event.target===this)$('warnBg').classList.add('hide')"><div class="modal"><h3 id="warnTitle"></h3>
+  <div id="warnBody"></div><div class="row" id="warnBtns" style="justify-content:flex-end"></div></div></div>
+<script>
+const TOKEN='__DM_TOKEN__';
+const api=(u,o={})=>fetch(u,{...o,headers:{'Content-Type':'application/json','X-DM-Token':TOKEN,...(o.headers||{})}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id), fmt=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+ ['scan','health','part','super'].forEach(k=>$('tab-'+k).classList.toggle('hide',k!==t.dataset.t));const T={scan:['扫盘清理','扫描并清理系统垃圾文件，释放磁盘空间，让电脑恢复流畅'],health:['健康检查','全面检测 SSD 健康状态，掌握硬盘寿命与潜在风险'],part:['分区调整','查看并调整磁盘分区大小，安全高效地管理磁盘空间'],super:['超级清理','卸载已安装软件并清理残留文件与缓存，释放更多磁盘空间']};$('pageTitle').textContent=T[t.dataset.t][0];$('pageSub').textContent=T[t.dataset.t][1];$('topSearch').classList.toggle('hide',t.dataset.t!=='super');$('topDisk').classList.toggle('hide',t.dataset.t==='super');curTab=t.dataset.t;if(t.dataset.t==='super'&&!swItems.length)swScan();if(t.dataset.t==='health'&&SETTINGS.auto_health&&!healthDone)health();});
+let picked=new Set(), scanRows=[], curTab='scan', healthDone=false;
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role="button"]')){
+  e.preventDefault();e.target.click();}});
+function stamp(){$('lastCheck').textContent='上次检查：'+new Date().toLocaleString('zh-CN',{hour12:false});}
+function refreshTop(){stamp();
+ if(curTab==='super')swScan();else if(curTab==='health')health();
+ else if(curTab==='part')loadLayout();else loadDrives();}
+function resetExpand(){$('amount').value=50;$('amountSlider').value=50;fillSelects();$('plan').textContent='选好供体、目标和大小，点「一键扩盘」生成执行计划。';}
+function loadDrives(){
+ $('scanMsg').textContent='读取磁盘中…';
+ return api('/api/drives').then(r=>r.json()).then(d=>{
+ $('drives').innerHTML=d.drives.map(x=>{const used=x.total-x.free,pct=x.total?Math.round(used/x.total*100):0;
+  return `<label class="drivecard"><input type="checkbox" class="drv" value="${esc(x.root)}">
+  <span class="drivehead"><span class="driveico">▭</span><b>${esc(x.root)}</b><span class="sub">${fmt(x.total)}</span>
+  <span class="usedpill">已用 ${fmt(used)} / 可用 ${fmt(x.free)}</span></span>
+  <span class="drivebar"><i style="width:${pct}%"></i></span>
+  <span class="sub">可用空间 ${fmt(x.free)} · 已用 ${pct}%</span></label>`;}).join('')||'未发现磁盘';stamp();})
+ .then(()=>{$('scanMsg').textContent='';})
+ .catch(()=>{$('drives').textContent='读磁盘列表失败，点右上刷新重试';$('scanMsg').textContent='读磁盘失败';});}
+loadDrives();
+function addFolder(){const v=$('folder').value.trim();if(v){picked.add(v);$('picked').textContent='已选：'+[...picked].join('、');}}
+const LABEL={SAFE_CACHE_CANDIDATE:['不重要·可清','safe'],KEEP_NEVER_TOUCH:['重要·永不碰','keep'],
+ KEEP:['重要·保留','keep'],SYSTEM_RESERVED:['系统保留','sys'],
+ KEEP_SYSTEM_FILE:['系统文件·不手删','keep'],KEEP_SYSTEM_INSTALLER:['系统安装缓存·不手删','keep']};
+const lab=v=>LABEL[v]||(v.startsWith('SYSTEM_JUNK')?['系统垃圾·走系统清理','sys']:['待确认','rev']);
+const cat=v=>v==='SAFE_CACHE_CANDIDATE'?'safe':v.startsWith('SYSTEM_JUNK')?'sys':
+ (v.startsWith('KEEP')||v==='SYSTEM_RESERVED')?'keep':'review';
+function consequence(x){const v=x.verdict;
+ if(v==='KEEP_NEVER_TOUCH')return '这是重要文件（文档/密钥/账号数据一类），删了可能不可恢复，资料就没了。';
+ if(v==='SYSTEM_RESERVED')return '这是系统保留文件（虚拟内存/休眠一类），删了系统可能无法正常运行或无法休眠。';
+ if(v.startsWith('KEEP_SYSTEM'))return '这是系统文件，删了可能导致系统损坏、程序卸载/修复失败。系统垃圾请走下面的系统级清理，不要手删。';
+ if(v.startsWith('KEEP'))return '这是重要文件（程序本体/用户数据/项目文件一类），删了程序可能打不开、数据可能丢失。';
+ return '这个文件拿不准重要性（待确认），删了可能影响程序或丢数据。没确认清楚之前不要删。';}
+let warnCbs=[];
+function showWarn(title,body,btns){$('warnTitle').textContent=title;$('warnBody').innerHTML=body;
+ warnCbs=btns.map(b=>b.fn);
+ $('warnBtns').innerHTML=btns.map((b,i)=>`<button class="${b.ghost?'ghost':''}" onclick="warnPick(${i})">${esc(b.label)}</button>`).join('');
+ $('warnBg').classList.remove('hide');}
+function warnPick(i){$('warnBg').classList.add('hide');if(warnCbs[i])warnCbs[i]();}
+function warnImportant(x){const crit=['KEEP_NEVER_TOUCH','SYSTEM_RESERVED'].includes(x.verdict)||x.verdict.startsWith('KEEP_SYSTEM');
+ showWarn(crit?'🚨 特别重要，谨慎处理，不要勾选':'⚠️ 这个文件重要，不要勾选',
+ `<p class="path">${esc(x.path)}</p><p>大小 ${fmt(x.size)} · ${esc(lab(x.verdict)[0])}<br>判定：${esc(x.reason)}</p>
+  <p><b>删了的后果：</b>${esc(consequence(x))}</p><p>已自动取消勾选，它不会被清理。特别重要的文件请谨慎处理，不要手动删除。</p>`,
+ [{label:'知道了，不勾它',fn:null}]);}
+function renderRows(){const f=$('catFilter').value,q=$('pathSearch').value.trim().toLowerCase();
+ const idx=scanRows.map((x,i)=>i).filter(i=>(f==='all'||cat(scanRows[i].verdict)===f)&&
+  (!q||scanRows[i].path.toLowerCase().includes(q)));
+ $('rowCount').textContent=`列出 ${idx.length} / ${scanRows.length} 个`;
+ $('rows').innerHTML=idx.map(i=>{const x=scanRows[i],[l,c]=lab(x.verdict);
+  return `<tr><td><input type="checkbox" class="pick" data-i="${i}" data-verdict="${esc(x.verdict)}" ${x._checked?'checked':''}></td>
+  <td>${fmt(x.size)}</td><td><span class="tag ${c}">${esc(l)}</span></td><td>${esc(x.path)}</td><td>${esc(x.reason)}</td></tr>`;}).join('');
+ document.querySelectorAll('.pick').forEach(p=>p.onchange=()=>{const x=scanRows[p.dataset.i];
+  if(p.checked&&(cat(x.verdict)==='keep'||cat(x.verdict)==='review')){
+   p.checked=false;x._checked=false;warnImportant(x);selInfo();return;}
+  x._checked=p.checked;selInfo();});}
+async function scan(){
+ const roots=[...document.querySelectorAll('.drv:checked')].map(x=>x.value).concat([...picked]);
+ if(!roots.length){$('scanMsg').textContent='先勾一个磁盘或加一个文件夹';return;}
+ $('scanBtn').disabled=true;$('scanMsg').textContent='扫描中，大盘可能要几分钟…';
+ try{
+  const r=await api('/api/scan',{method:'POST',
+   body:JSON.stringify({roots,mode:document.querySelector('input[name=mode]:checked').value})});
+  const d=await r.json();if(d.error)throw Error(d.error);
+  scanRows=d.rows;scanRows.forEach(x=>x._checked=x.verdict==='SAFE_CACHE_CANDIDATE');
+  $('scanResult').classList.remove('hide');
+  $('scanSummary').textContent=`共 ${d.file_count} 个文件 ${fmt(d.total_bytes)}，读取失败 ${d.error_count}，`+
+   `重复组 ${d.duplicate_groups}。不重要的 ${d.safe_count} 个共 ${fmt(d.safe_bytes)}，已自动勾选。`+
+   (d.listed<d.file_count?` 页面列出细扫前 ${d.listed} 个具体文件（不重要的优先，其余按大小）。`:' 每个文件都列在下面。');
+  const cats={safe:['不重要·可清',0,0],review:['待确认',0,0],keep:['重要·不要删',0,0],sys:['系统垃圾',0,0]};
+  Object.entries(d.by_verdict||{}).forEach(([v,s])=>{const c=cats[cat(v)];c[1]+=s.count;c[2]+=s.bytes;});
+  $('catSummary').innerHTML=Object.values(cats).map(c=>`<span class="chip">${c[0]} ${c[1]} 个 · ${fmt(c[2])}</span>`).join('');
+  renderRows();await renderSysOpts(d);selInfo();
+  $('scanMsg').textContent='扫完了 ✅';
+ }catch(e){$('scanMsg').textContent='扫描失败：'+e.message;}
+ $('scanBtn').disabled=false;
+}
+function pendingPerms(){const granted=new Set([...document.querySelectorAll('.sysopt:checked')].map(p=>p.value));
+ const wanted=new Set(scanRows.filter(x=>x._checked&&cat(x.verdict)==='sys').map(x=>x.verdict));
+ /* ResetBase is an optional deeper grant, never required: a ticked
+    WinSxS file needs winsxs_cleanup; ResetBase runs only if ticked. */
+ return sysOptions.filter(o=>o.id!=='safe_cache'&&o.id!=='winsxs_resetbase'&&
+  !granted.has(o.id)&&(o.verdicts||[]).some(v=>wanted.has(v)));}
+function selInfo(){const s=scanRows.filter(x=>x._checked&&x.verdict==='SAFE_CACHE_CANDIDATE');
+ const sys=[...document.querySelectorAll('.sysopt:checked')];
+ const pend=pendingPerms();
+ $('selInfo').textContent=`已勾缓存文件 ${s.length} 个共 ${fmt(s.reduce((a,x)=>a+x.size,0))}，已授予系统权限 ${sys.length} 项`+
+  (pend.length?`。⚠️ 已勾系统文件，但还没在下方勾选授予权限：${pend.map(o=>o.title).join('、')}——没勾权限不清`:'');}
+let sysOptions=[];
+async function renderSysOpts(d){
+ try{sysOptions=(await (await api('/api/cleanup/options')).json()).options||[];}catch(e){sysOptions=[];}
+ const present=new Set(Object.keys(d.by_verdict||{}));
+ const all=sysOptions.filter(o=>o.id!=='safe_cache');
+ const found=o=>(o.verdicts||[]).some(v=>present.has(v));
+ $('sysOpts').innerHTML='<div class="terms"><h3>4. 系统级清理（勾选才清，没勾跳过）</h3>'+
+  '<p class="sub">像注册条款一样逐项看：每项写明功能、所需权限和后果。这里是权限授予——上方勾了系统级/ResetBase 等文件，也必须在这里勾选授予对应权限才能清理，没勾权限不清。勾选 = 授予该权限并授权清理这一项；不勾就跳过，不强清。本次扫描未发现的项不可勾。</p>'+
+  all.map((o,i)=>{const f=found(o);return `
+  <div class="opt${f?'':' off'}"><label><input type="checkbox" class="sysopt" value="${esc(o.id)}" data-verdicts="${esc((o.verdicts||[]).join(','))}" ${f?'':'disabled'}> <b>${i+1}. ${esc(o.title)}</b></label><span class="perm">需${esc(o.permission)}</span>${f?'':'<span class="chip">本次扫描未发现</span>'}
+  <small>功能：${esc(o.function)}<br>权限：${esc(o.permission)}<br>后果：${esc(o.consequence)}<br>方式：${esc(o.method)}<br><b>勾选 = 授予权限并授权清理这一项</b>，点「清理勾选的」时执行；没勾权限不清。</small></div>`;}).join('')+'</div>';
+ document.querySelectorAll('.sysopt').forEach(p=>p.onchange=()=>{
+  if(p.checked&&p.value==='winsxs_resetbase'){const o=sysOptions.find(x=>x.id===p.value)||{};
+   showWarn('⚠️ WinSxS 备份清理（ResetBase）',
+    `<p>勾选这一项 = <b>授予 ResetBase 权限并授权清理 WinSxS 旧组件备份</b>，点「清理勾选的」时用 DISM 执行。没勾这一项，ResetBase 不清。</p>
+     <p><b>后果：</b>${esc(o.consequence||'失去已装更新的卸载/回滚能力，不可恢复。')}</p>`,
+    [{label:'取消勾选',ghost:true,fn:()=>{p.checked=false;selInfo();}},
+     {label:'确认授予权限，勾选清理',fn:()=>{selInfo();}}]);
+   return;}
+  selInfo();});
+}
+/* File ticks and permission grants are deliberately decoupled:
+   ticking a system file never auto-grants; granting never auto-ticks. */
+function tickSafe(on){scanRows.forEach(x=>{if(x.verdict==='SAFE_CACHE_CANDIDATE')x._checked=on;});
+ renderRows();selInfo();
+ if(on)$('selInfo').textContent+='（全选只勾不重要文件，不授予任何系统权限；系统项要在下方逐项勾选授予）';}
+async function cleanupInner(){
+ const bad=scanRows.filter(x=>x._checked&&cat(x.verdict)!=='safe'&&cat(x.verdict)!=='sys');
+ if(bad.length){bad.forEach(x=>x._checked=false);renderRows();warnImportant(bad[0]);return;}
+ const s=scanRows.filter(x=>x._checked&&x.verdict==='SAFE_CACHE_CANDIDATE');
+ const sys=[...document.querySelectorAll('.sysopt:checked')].map(p=>p.value);
+ const sysAll=[...document.querySelectorAll('.sysopt')].map(p=>p.value);
+ const pend=pendingPerms();
+ if(!s.length&&!sys.length)return alert(pend.length?
+  '已勾系统文件，但还没在下方勾选授予权限：'+pend.map(o=>o.title).join('、')+'。没勾权限不清。':
+  '没勾任何清理项：勾了才清，没勾不强清');
+ const el=$('cleanResult');el.classList.remove('hide');el.textContent='清理中…';
+ const lines=[];
+ try{
+  if(s.length){
+   const d=await (await api('/api/cleanup',{method:'POST',
+    body:JSON.stringify({confirm:true,paths:s.map(x=>x.path)})})).json();
+   lines.push(d.error?('缓存清理失败：'+d.error):
+    `缓存文件已清理 ${d.deleted} 个，释放 ${fmt(d.freed_bytes)}，跳过 ${d.skipped.length} 个。日志：${d.log}`);
+  }
+  if(sys.length){
+   const d=await (await api('/api/system-cleanup',{method:'POST',
+    body:JSON.stringify({confirm:true,options:sys})})).json();
+   if(d.error)lines.push('系统级清理失败：'+d.error);
+   else d.results.forEach(r=>lines.push(`${r.title}：${r.ok?'完成 ✅':'未完成/失败（'+(r.why||('返回码 '+r.returncode))+'）'}`));
+  }
+  if(pend.length)lines.push(`⚠️ 未授予权限，未清理：${pend.map(o=>o.title).join('、')}（上方勾了系统文件，但下方没勾选授予对应权限，没勾权限不清）`);
+  const skipped=sysAll.filter(x=>!sys.includes(x)&&!pend.some(o=>o.id===x));
+  if(skipped.length)lines.push(`没勾的系统项已跳过（不强清）：${skipped.join('、')}`);
+ }catch(e){lines.push('清理请求失败：'+e.message+'（可能已部分清理，看日志确认）');}
+ el.textContent=lines.join('\n');
+}
+async function cleanup(){
+ if(!SETTINGS.confirm_cleanup)return cleanupInner();
+ const s=scanRows.filter(x=>x._checked&&x.verdict==='SAFE_CACHE_CANDIDATE');
+ const sys=[...document.querySelectorAll('.sysopt:checked')];
+ if(!s.length&&!sys.length)return cleanupInner();
+ showWarn('🧹 确认开始清理',
+  `<p>将清理勾选的缓存文件 <b>${s.length} 个</b>（${fmt(s.reduce((a,x)=>a+x.size,0))}）`+
+  (sys.length?`，并执行已授予权限的系统级清理 <b>${sys.length} 项</b>`:'')+'。</p>'+
+  '<p class="sub">只删勾选且判定不重要的文件；系统项只清已勾选授予权限的。可以在设置里关掉这个确认。</p>',
+  [{label:'取消',ghost:true,fn:null},{label:'确认清理',fn:()=>cleanupInner()}]);}
+const hv=x=>esc(x??'未暴露');
+const GRADE_CN={A:'优秀',B:'良好',C:'注意',D:'较差',F:'危险'};
+function smartTable(s){
+ if(!s||!s.supported||!(s.attributes||[]).length)
+  return `<p class="sub">${esc((s&&s.note)||'SMART 属性未暴露（未伪造）。')}`+
+   (s&&s.predict_failure!=null?` 故障预测 PredictFailure：${s.predict_failure?'是 ⚠️':'否'}`:'')+'</p>';
+ return `<p class="sub">来源 ${esc(s.source||'WMI SMART')} · 故障预测 PredictFailure：${s.predict_failure==null?'未暴露':s.predict_failure?'是 🚨 立即备份换盘':'否'}</p>
+ <div class="scrollbox"><table><thead><tr><th>ID</th><th>属性</th><th>英文名</th>
+ <th>当前值</th><th>最差值</th><th>阈值</th><th>原始值</th><th>状态</th></tr></thead><tbody>`+
+ s.attributes.map(a=>`<tr><td>${a.id}</td><td>${esc(a.name_zh)}${a.critical?' <span class="tag">关键</span>':''}</td>
+  <td>${esc(a.name_en)}</td><td>${hv(a.value)}</td><td>${hv(a.worst)}</td>
+  <td>${hv(a.threshold)}</td><td>${hv(a.raw)}</td>
+  <td>${a.status==='failed'?'<span class="pill bad">🚨 跌破阈值</span>':a.status==='warning'?'<span class="pill">⚠️ 留意</span>':'<span class="pill">✓ 正常</span>'}</td></tr>`).join('')+
+ '</tbody></table></div>';}
+function eventList(ev){
+ if(!ev||!ev.count)return `<p class="sub">近 ${ev?ev.days:30} 天系统事件日志：无磁盘相关错误。</p>`;
+ return `<p>近 ${ev.days} 天系统事件日志磁盘错误 <b>${ev.count} 条</b>`+
+  (ev.by_provider?'（'+Object.entries(ev.by_provider).map(([k,n])=>esc(k)+' '+n+' 条').join('、')+'）':'')+'</p>'+
+  '<div class="scrollbox"><table><thead><tr><th>时间</th><th>来源</th><th>事件ID</th><th>消息</th></tr></thead><tbody>'+
+  (ev.recent||[]).map(e=>`<tr><td>${hv(e.time)}</td><td>${hv(e.provider)}</td><td>${hv(e.id)}</td><td>${esc(e.message||'')}</td></tr>`).join('')+
+  '</tbody></table></div>';}
+async function health(){healthDone=true;
+ $('healthBtn').disabled=true;const _surf=$('surfaceCard');if(_surf)$('tab-health').appendChild(_surf);$('healthCards').innerHTML='<div class="card">读取中…（SMART + 事件日志，可能要十几秒）</div>';
+ try{
+ const d=await (await api('/api/health')).json();
+ const disks=d.disks||[];$('diskRow').classList.toggle('hide',disks.length<=1);
+ $('surfaceDisk').innerHTML=disks.filter(x=>x.disk_number!=null).map(x=>
+  `<option value="${x.disk_number}">磁盘 ${x.disk_number} · ${esc(x.friendly_name||'')} · ${fmt(x.size_bytes||0)}${x.is_system?' · 系统盘':''}</option>`).join('')
+  ||'<option value="">没拿到磁盘号</option>';
+ const metric=(ico,label,val,sub)=>`<div class="metric"><div class="metricico">${ico}</div><div class="sub">${label}</div><div class="metricval">${val}</div><div class="sub">${sub}</div></div>`;
+ $('healthCards').innerHTML=(disks.length?disks.map(x=>`<div class="card healthtop">
+  <div class="ringwrap"><div class="ring" style="--p:${x.score??0}"><div class="ringin"><b>${hv(x.score)}</b><span>健康度</span></div></div>
+   <span class="gradepill">${hv(x.grade)} ${esc(GRADE_CN[x.grade]||'')}</span></div>
+  <div class="diskinfo"><div class="big">▭ 磁盘 ${hv(x.disk_number)}：${esc(x.friendly_name||'硬盘')}</div>
+   <p class="sub">${fmt(x.size_bytes||0)} · ${hv(x.partition_style)} · ${hv(x.media_type)} / ${hv(x.bus_type)}${x.is_boot?' · 启动盘':''}${x.is_system?' · 系统盘':''}<br>
+   Windows 状态：${hv(x.health_status)} / ${hv(x.operational_status)} · 固件：${hv(x.firmware_version)}</p>
+   <p><span class="dot"></span> 状态${x.verdict==='OK'?'正常':x.verdict==='WARNING'?'留意':'危险'} · SMART ${x.smart&&x.smart.supported?'已启用':'未暴露'}</p></div>
+  ${metric('♨','当前温度',(x.temperature_c==null?'--':x.temperature_c)+'°C','上限 '+hv(x.temperature_max_c)+'°C')}
+  ${metric('◐','已用磨损 (Wear)',(x.wear_percent==null?'--':x.wear_percent)+'%','剩余寿命 '+(x.wear_percent==null?'未暴露':(100-x.wear_percent)+'%'))}
+  ${metric('◷','通电时长',(x.power_on_hours==null?'--':x.power_on_hours)+' <small>小时</small>',x.power_on_hours==null?'未暴露':'约 '+(x.power_on_hours/24).toFixed(1)+' 天')}
+  ${metric('⏻','通电次数',(x.start_stop_cycles==null?'--':x.start_stop_cycles)+' <small>次</small>','加载/卸载 '+hv(x.load_unload_cycles)+' 次')}
+ </div>
+ <div class="healthgrid"><div class="card"><div class="cardhead"><h3>SMART 属性</h3><span class="sub">专业健康检查 · 只读</span></div>${smartTable(x.smart)}</div>
+ <div class="card" id="surfaceSlot"></div></div>
+ <details class="fold"><summary>详细报告：扣分 / 错误 / 延迟 / 事件日志 / 建议（点开）</summary><div class="kv">
+   <span>扇区：逻辑 ${hv(x.logical_sector_bytes)}B / 物理 ${hv(x.physical_sector_bytes)}B</span>
+   <span>读错误：${hv(x.read_errors_total)}（不可纠正 ${hv(x.read_errors_uncorrected)}）</span>
+   <span>写错误：${hv(x.write_errors_total)}（不可纠正 ${hv(x.write_errors_uncorrected)}）</span>
+   <span>最大延迟：读 ${hv(x.read_latency_max_ms)} / 写 ${hv(x.write_latency_max_ms)} / 刷盘 ${hv(x.flush_latency_max_ms)} ms</span>
+   ${x.nvme?`<span>累计读取：<b>${x.nvme.data_read_tb} TB</b>（主机读命令 ${x.nvme.host_read_commands} 次）</span>
+   <span>累计写入：<b>${x.nvme.data_written_tb} TB</b>（主机写命令 ${x.nvme.host_write_commands} 次）</span>
+   <span>可用备用：${x.nvme.available_spare}%（阈值 ${x.nvme.available_spare_threshold}%）</span>
+   <span>不安全关机：${x.nvme.unsafe_shutdowns} 次 · 介质错误：${x.nvme.media_errors} · 错误日志：${x.nvme.error_log_entries} 条</span>
+   <span>控制器忙碌：${x.nvme.controller_busy_minutes} 分钟 · 关键警告：${x.nvme.critical_warning}</span>`
+   :(x.nvme_error?`<span>NVMe 健康日志未读到：${esc(x.nvme_error)}</span>`:'')}</div>
+  ${(x.score_deductions||[]).length?'<p><b>扣分明细：</b>'+x.score_deductions.map(s=>`-${s.points} ${esc(s.reason)}`).join('；')+'</p>':'<p><b>扣分明细：</b>无扣分</p>'}
+  <h3>事件日志</h3>${eventList(x.event_errors)}
+  <h3>建议</h3><ul>${(x.recommendations||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <p class="sub">${(x.notes||[]).map(esc).join('<br>')}</p></details>`).join('')
+  :`<div class="card"><p>${esc(d.reason||d.error||'没读到硬盘信息')}</p></div>`)
+  +(d.event_errors_unassigned?`<details class="fold"><summary>未能归属到具体磁盘的事件（${d.event_errors_unassigned.count} 条）</summary>${eventList(d.event_errors_unassigned)}</details>`:'')
+  +(d.event_log_note?`<p class="sub">${esc(d.event_log_note)}</p>`:'');
+ const slot=$('surfaceSlot'),surf=$('surfaceCard');
+ if(slot&&surf){surf.classList.remove('hide');slot.replaceWith(surf);}
+ stamp();
+ }catch(e){$('healthCards').innerHTML='<div class="card"><p>健康检查失败：'+esc(e.message)+'</p></div>';}
+ $('healthBtn').disabled=false;
+}
+/* read-only surface / bad-sector scan */
+let surfaceJob=null,surfaceTimer=null;
+const HIST_LABEL={lt3:'<3ms',ms3_10:'3-10ms',ms10_50:'10-50ms',ms50_150:'50-150ms',
+ ms150_500:'150-500ms',gt500:'>500ms',error:'读不出'};
+const VERDICT_CN={running:'检测中',ok:'✅ 全盘读完，无坏块无慢块',
+ ok_sampled:'✅ 抽检完成，抽到的块无坏块无慢块（未抽到的区域未验证）',
+ bad_blocks_found:'🚨 发现读不出的坏块：先备份重要数据，考虑换盘',
+ slow_blocks_found:'⚠️ 发现慢块（延迟≥150ms）：留意，备份并复检',
+ cancelled:'已取消',error:'检测出错'};
+function fmtDur(s){if(s==null)return '—';s=Math.round(s);
+ return s>=3600?Math.floor(s/3600)+'小时'+Math.floor(s%3600/60)+'分':
+  s>=60?Math.floor(s/60)+'分'+(s%60)+'秒':s+'秒';}
+async function surfaceStart(){
+ const num=$('surfaceDisk').value;
+ if(num==='')return $('surfaceMsg').textContent='先点「检查硬盘健康」拿到磁盘号';
+ const mode=document.querySelector('input[name=surfaceMode]:checked').value;
+ showWarn('🔎 只读坏道检测，确认开始',
+  `<p>将对<b>磁盘 ${esc(num)}</b> 做${mode==='full'?'完整逐块':'快速抽样'}<b>只读</b>检测：只读不写，不删不修数据。</p>
+   <p>${mode==='full'?'完整检测大盘可能要几十分钟到数小时，期间电脑会变慢。':'快速抽检均匀抽样全盘，几分钟；没抽到的区域不能证明没坏道。'}</p>
+   <p>打开物理盘通常需要管理员权限，没权限会如实报错。可以随时取消。</p>`,
+  [{label:'取消',ghost:true,fn:null},
+   {label:'确认开始只读检测',fn:async()=>{
+     $('surfaceStart').disabled=true;$('surfaceMsg').textContent='启动中…';
+     try{
+      const d=await (await api('/api/health/surface/start',{method:'POST',
+       body:JSON.stringify({disk_number:+num,mode,
+        block_kb:+$('surfaceBlock').value,confirm:true})})).json();
+      if(d.error)throw Error(d.error);
+      surfaceJob=d.job_id;$('surfaceResult').classList.remove('hide');
+      $('surfaceCancel').classList.remove('hide');
+      renderSurface(d);
+      clearInterval(surfaceTimer);
+      surfaceTimer=setInterval(surfacePoll,1000);
+     }catch(e){$('surfaceMsg').textContent='启动失败：'+e.message;
+      $('surfaceStart').disabled=false;}
+   }}]);}
+async function surfacePoll(){
+ if(!surfaceJob)return;
+ try{
+  const d=await (await api('/api/health/surface/status',{method:'POST',
+   body:JSON.stringify({job_id:surfaceJob})})).json();
+  if(d.error)throw Error(d.error);
+  renderSurface(d);
+  if(d.state!=='running'){clearInterval(surfaceTimer);surfaceTimer=null;
+   $('surfaceStart').disabled=false;$('surfaceCancel').classList.add('hide');}
+ }catch(e){$('surfaceMsg').textContent='查进度失败：'+e.message;}}
+async function surfaceCancel(){
+ if(!surfaceJob)return;
+ const d=await (await api('/api/health/surface/cancel',{method:'POST',
+  body:JSON.stringify({job_id:surfaceJob})})).json();
+ if(!d.error)renderSurface(d);}
+function renderSurface(d){
+ $('surfaceBar').style.width=(d.percent||0)+'%';
+ $('surfaceMsg').textContent=VERDICT_CN[d.verdict]||d.state||'';
+ $('surfaceStats').innerHTML=
+  `磁盘 ${d.disk_number} · ${d.mode==='full'?'完整检测':'快速抽检'} · `+
+  `进度 <b>${(d.percent||0).toFixed(1)}%</b>（${d.blocks_done}/${d.blocks_total} 块，`+
+  `已读 ${fmt(d.scanned_bytes||0)} / 共 ${fmt(d.total_bytes||0)}）<br>`+
+  `速度 ${d.speed_mbps||0} MB/s · 已用 ${fmtDur(d.elapsed_s)} · 预计剩余 ${fmtDur(d.eta_s)} · `+
+  `当前位置偏移 ${d.current_offset||0}`+
+  (d.error?`<br>🚨 ${esc(d.error)}`:'');
+ const h=d.histogram||{},max=Math.max(1,...Object.values(h));
+ $('surfaceHist').innerHTML=Object.keys(HIST_LABEL).map(k=>
+  `<div class="col${k==='error'?' err':''}"><div>${h[k]||0}</div>`+
+  `<div class="colbar" style="height:${Math.max(2,(h[k]||0)/max*70)}px"></div>`+
+  `<div>${HIST_LABEL[k]}</div></div>`).join('');
+ const bad=d.bad_blocks||[],slow=d.slow_blocks||[];
+ $('surfaceTables').innerHTML=
+  (bad.length?`<h3>🚨 坏块（读不出）${bad.length} 处</h3><div class="scrollbox"><table>
+   <thead><tr><th>偏移</th><th>LBA</th><th>长度</th><th>错误</th></tr></thead><tbody>`+
+   bad.map(b=>`<tr><td>${b.offset}</td><td>${b.lba}</td><td>${fmt(b.length)}</td><td>${esc(b.error)}</td></tr>`).join('')+
+   '</tbody></table></div>':'')+
+  (slow.length?`<h3>⚠️ 慢块（≥150ms）${slow.length} 处</h3><div class="scrollbox"><table>
+   <thead><tr><th>偏移</th><th>LBA</th><th>长度</th><th>延迟</th></tr></thead><tbody>`+
+   slow.map(b=>`<tr><td>${b.offset}</td><td>${b.lba}</td><td>${fmt(b.length)}</td><td>${b.latency_ms} ms</td></tr>`).join('')+
+   '</tbody></table></div>':'')+
+  (!bad.length&&!slow.length&&d.state==='done'?'<p>没有坏块，也没有慢块。</p>':'');}
+/* partition: real machine layout */
+let disks=[],parts=[],curDisk=null;
+const GRAYS=['#ffffff','#f2f2f2','#e8e8e8','#d9d9d9','#cccccc','#bfbfbf'];
+const FEATS=[
+ ['adjust','⇄','调整/移动分区','调整大小、移动、创建/删除/格式化等',{option:['调整大小','移动位置','创建分区','删除分区','格式化','擦除分区','改卷标','改盘符','4K 对齐','改类型 ID','设活动分区','分区属性','MBR 转 GPT','GPT 转 MBR','重建 MBR','GPT 修复','分区恢复扫描'],amount:'新大小/移动量 GB（可选）',text:'卷标/盘符/类型 ID（按操作填）'}],
+ ['split','▭','切割分区','从现有分区中拆分新分区',{amount:'拆出新分区 GB'}],
+ ['merge','⊞','合并分区','将相邻分区合并为一个',{donor:'并入的相邻分区'}],
+ ['clone','⛁','克隆磁盘','整盘克隆或分区克隆',{text:'目标磁盘/分区（如 磁盘 1）'}],
+ ['migrate','⇥','迁移系统','将系统迁移到 SSD/HDD',{text:'目标磁盘（如 磁盘 1）'}],
+ ['free','🍃','释放空间','压缩分区释放可用空间',{amount:'释放 GB'}],
+ ['check','◎','检测分区','检测并修复文件系统错误',{option:['只读检查（chkdsk 不带修复）','检查并修复（需重启）','坏道快速抽检（去健康页）']}],
+ ['quick','⊕','快速分区','一键初始化并创建分区',{option:['单分区（整盘一个）','双分区（系统+数据）','三分区','自定义个数'],amount:'分区个数（自定义时）'}],
+ ['allocate','▦','分配空闲空间','空闲区给任意分区',{donor:'供体分区',amount:'分配 GB'}],
+ ['hide','◫','隐藏分区','隐藏/显示盘符',{option:['隐藏分区','显示分区']}],
+ ['dup','⧉','重复文件查找','三段哈希去重',{text:'扫描文件夹（如 D:\\下载）'}],
+ ['ssd','✕','SSD 安全擦除','强门禁擦除',{option:['NVMe Sanitize','ATA Secure Erase','全盘覆写（兜底）']}],
+ ['wintogo','▣','WinToGo','U盘跑 Windows',{text:'目标 U 盘/移动硬盘盘符'}],
+ ['ntfsfat','⇋','NTFS 转 FAT32','重建式转换，不原地改',{}],
+ ['pe','⎙','制作 PE 启动盘','救援启动盘',{text:'目标 U 盘盘符'}],
+ ['expand','↗','一键调整空间','供体扩给目标',{donor:'供体分区',amount:'扩容 GB'}]];
+let curFeat=null;
+$('feat').innerHTML=FEATS.map(f=>
+ `<button type="button" class="featcard" data-feat="${f[0]}" onclick="openFeat('${f[0]}')" title="打开「${f[2]}」"><span class="featico">${f[1]}</span><span><b>${f[2]}</b><small>${f[3]}</small></span><span class="featarr">→</span></button>`).join('');
+function partOpts(sel){return parts.map(p=>`<option value="${esc(p.ref)}" ${p.ref===sel?'selected':''}>${esc(p.name)}（${p.size.toFixed(1)} GB）</option>`).join('')
+ ||'<option value="">先刷新真机布局</option>';}
+function openFeat(key){
+ const f=FEATS.find(x=>x[0]===key);if(!f)return;curFeat=f;
+ $('featTitle').textContent=f[1]+' '+f[2];$('featDesc').textContent=f[3]+'。先填参数生成计划核对，计划不会动磁盘；真正执行走 PE + 安全门，绝不自动运行。';
+ const sp=f[4]||{};let h='';
+ h+=`<div class="featfield"><label>目标分区</label><select id="featTarget">${partOpts($('target').value)}</select></div>`;
+ if(sp.donor)h+=`<div class="featfield"><label>${esc(sp.donor)}</label><select id="featDonor">${partOpts($('donor').value)}</select></div>`;
+ if(sp.option)h+=`<div class="featfield"><label>操作</label><select id="featOption">${sp.option.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`;
+ if(sp.amount)h+=`<div class="featfield"><label>${esc(sp.amount)}</label><input type="number" id="featAmount" min="0" step="any" value="${key==='expand'||key==='allocate'?10:''}" placeholder="填数字"></div>`;
+ if(sp.text)h+=`<div class="featfield"><label>${esc(sp.text)}</label><input type="text" id="featText" placeholder="按提示填"></div>`;
+ $('featFields').innerHTML=h;
+ $('featBackup').checked=$('gateBackup').checked;$('featClean').checked=$('gateClean').checked;
+ $('featPhrase').value='';const r=$('featResult');r.classList.add('hide');r.textContent='';
+ $('featBg').classList.remove('hide');
+ const first=$('featFields').querySelector('select,input');if(first)first.focus();
+}
+function closeFeat(){$('featBg').classList.add('hide');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFeat();closePanel();$('warnBg').classList.add('hide');}});
+async function featPlan(){
+ if(!curFeat)return;const key=curFeat[0],r=$('featResult');
+ r.classList.remove('hide');r.textContent='生成计划中…（只生成，不执行）';
+ const targetEl=$('featTarget'),donorEl=$('featDonor');
+ const body={feature:key,disk_number:curDisk?curDisk.number:null,
+  target:targetEl?targetEl.value:'',target_name:targetEl&&targetEl.selectedOptions[0]?targetEl.selectedOptions[0].textContent:'',
+  donor:donorEl?donorEl.value:'',donor_name:donorEl&&donorEl.selectedOptions[0]?donorEl.selectedOptions[0].textContent:'',
+  option:$('featOption')?$('featOption').value:'',
+  amount_gb:$('featAmount')&&$('featAmount').value!==''?+$('featAmount').value:null,
+  text:$('featText')?$('featText').value.trim():'',
+  backup_verified:$('featBackup').checked,clean_shutdown:$('featClean').checked,confirm_phrase:$('featPhrase').value.trim()};
+ try{
+  const url=(key==='expand'||key==='allocate')?'/api/partition/plan':'/api/partition/feature-plan';
+  const d=await (await api(url,{method:'POST',body:JSON.stringify(body)})).json();
+  if(d.error){r.textContent='不行：'+d.error;return;}
+  if(d.ops){r.textContent='计划（未执行）：\n'+d.ops.map((o,i)=>`${i+1}. ${o.op} ${o.name} ${o.amount_gb} GB`).join('\n')+
+   '\n\n'+(d.note||'')+((d.gate_failures||[]).length?'\n还差安全门：'+d.gate_failures.join('；'):'\n安全门已通过，可回分区页点「准备 PE 执行」。');return;}
+  r.textContent='计划（未执行，未动磁盘）：\n'+(d.steps||[]).map((x,i)=>`${i+1}. ${x}`).join('\n')+
+   ((d.script||[]).length?'\n\n命令预览（仅预览，不自动运行）：\n'+d.script.join('\n'):'')+
+   ((d.gate_failures||[]).length?'\n\n还差安全门：'+d.gate_failures.join('；'):'')+
+   '\n\n'+(d.note||'');
+ }catch(e){r.textContent='生成计划失败：'+e.message;}
+}
+function partName(p){return (p.drive_letter?p.drive_letter+': ':'')+(p.label||p.role||p.name||('#'+p.number));}
+async function loadLayout(){
+ $('layoutMsg').textContent='正在读取真机分区…';
+ try{
+  const d=await (await api('/api/partition/layout')).json();
+  if(d.error)throw Error(d.error);
+  disks=d.disks||[];$('diskRow').classList.toggle('hide',disks.length<=1);
+  $('diskSel').innerHTML=disks.map(x=>`<option value="${x.number}">磁盘 ${x.number} · ${esc(x.model||'')} · ${fmt(x.size_bytes)}</option>`).join('');
+  if(disks.length){$('diskSel').value=disks[0].number;pickDisk();}
+  $('layoutMsg').textContent=disks.length?'已读取真机布局':'没读到磁盘';stamp();
+ }catch(e){$('layoutMsg').textContent='读布局失败：'+e.message;$('bar').innerHTML='';$('topDiskLabel').textContent='磁盘 · 未读到';}
+}
+function pickDisk(){
+ curDisk=disks.find(x=>x.number==$('diskSel').value)||disks[0];
+ if(curDisk){const free=curDisk.partitions.reduce((a,p)=>a+Math.max(0,(p.size_gb||0)-(p.used_gb||0)),0);
+  $('diskMeta').innerHTML=`<b>▭ 磁盘 ${curDisk.number}：${esc(curDisk.model||'')}</b><span class="sub">${fmt(curDisk.size_bytes)}${curDisk.partition_style?' · '+esc(curDisk.partition_style):''}</span><span class="diskmeta-r">总容量 ${fmt(curDisk.size_bytes)}<i></i>可用空间 ${free.toFixed(1)} GB</span>`;
+  $('topDiskLabel').textContent=`磁盘 ${curDisk.number} · ${fmt(curDisk.size_bytes)}`; }
+ parts=(curDisk?curDisk.partitions:[]).map(p=>({...p,name:partName(p),
+  size:p.size_gb,used:p.used_gb??0}));
+ render();fillSelects();
+}
+function fillSelects(){
+ const opts=parts.map(p=>`<option value="${esc(p.ref)}">${esc(p.name)}（${p.size.toFixed(1)} GB）</option>`).join('');
+ $('target').innerHTML=opts;$('donor').innerHTML=opts;
+ const c=parts.find(p=>p.drive_letter==='C'),d=parts.find(p=>p.drive_letter==='D');
+ if(c)$('target').value=c.ref;
+ if(d)$('donor').value=d.ref;
+ render();
+}
+function render(){
+ const total=parts.reduce((a,p)=>a+p.size,0)||1,bar=$('bar');bar.innerHTML='';
+ parts.forEach((p,i)=>{
+  const s=document.createElement('div');s.className='seg'+(p.drive_letter?' main':' sysseg');
+  const pct=p.size/total*100;
+  s.style.width=pct+'%';
+  if(p.ref===$('target').value)s.classList.add('sel');
+  s.setAttribute('role','button');s.tabIndex=0;s.dataset.action='seg-select';
+  s.title=`${p.name} ${p.size.toFixed(2)} GB · 已用 ${p.used.toFixed(1)} GB（点击选为扩盘目标）`;
+  s.onclick=()=>{ $('target').value=p.ref;render();
+   $('expandInfo').textContent=`已选目标分区 ${p.name}（${p.size.toFixed(1)} GB，已用 ${p.used.toFixed(1)} GB）。选好供体和大小后点「一键扩盘」生成计划。`; };
+  if(p.drive_letter&&pct>=12){
+   const up=p.size?Math.min(100,p.used/p.size*100):0;
+   s.innerHTML=`<div class="seghead"><span class="driveico">▭</span><span><b>${esc(p.name)}</b><small>${p.size.toFixed(0)} GB</small></span></div>
+    <div class="segused"><i style="width:${up}%"></i><span>已用 ${p.used.toFixed(1)} GB / 可用 ${Math.max(0,p.size-p.used).toFixed(1)} GB</span></div>`;
+  }else if(pct>=5){
+   s.innerHTML=`<b>${esc(p.name)}</b><span>${p.size.toFixed(1)} GB</span>`;
+  }
+  bar.appendChild(s);});
+ $('legend').innerHTML='<span><i class="sw dark"></i>已用空间</span><span><i class="sw light"></i>可用空间</span><span><i class="sw mid"></i>系统/恢复分区</span>'+
+  `<span class="legend-r">${curDisk&&curDisk.partition_style?esc(curDisk.partition_style)+' 磁盘 · ':''}共 ${parts.length} 个分区&nbsp;&nbsp;<button type="button" class="ghost" data-action="part-details" onclick="partDetails()">详情 ›</button></span>`;
+ const donor=$('donor').selectedOptions[0],target=$('target').selectedOptions[0];
+ const dp=parts.find(p=>p.ref===$('donor').value),sl=$('amountSlider');
+ if(dp&&sl){const mx=Math.max(1,Math.floor(dp.size-dp.used-1));sl.max=mx;
+  if(document.activeElement!==sl)sl.value=Math.min(mx,Math.max(1,+$('amount').value||1));}
+ if(donor&&target)$('expandInfo').textContent=`把 ${donor.textContent} 的空间扩给 ${target.textContent}，扩 ${$('amount').value||0} GB`;
+}
+function gateBody(){return {disk_number:curDisk?curDisk.number:null,
+ target:$('target').value,donor:$('donor').value,amount_gb:+$('amount').value,
+ backup_verified:$('gateBackup').checked,clean_shutdown:$('gateClean').checked};}
+async function autoExtend(){
+ if(!curDisk)return $('plan').textContent='先刷新真机布局';
+ const body=gateBody();
+ if(!isFinite(body.amount_gb)||body.amount_gb<=0)return $('plan').textContent='不行：扩容大小要大于 0';
+ $('plan').textContent='生成计划中…';
+ let d;try{d=await (await api('/api/partition/plan',{method:'POST',body:JSON.stringify(body)})).json();}
+ catch(e){return $('plan').textContent='请求失败：'+e.message;}
+ if(d.error)return $('plan').textContent='不行：'+d.error;
+ showPlan(d.ops,d.note,d.gate_failures);
+}
+function showPlan(ops,note,gates){$('plan').textContent=
+ ops.map((o,i)=>`${i+1}. ${o.op} ${o.name} ${o.amount_gb} GB`).join('\n')+
+ '\n\n校验：无重叠 / 不低于已用空间 / 4K 对齐 / 磁盘身份绑定\n'+(note||'')+
+ (gates&&gates.length?'\n还差：'+gates.join('；'):'\n安全门已全部通过，可以准备 PE 执行。');}
+async function preparePE(){
+ const el=$('peResult');el.classList.remove('hide');
+ if($('gatePhrase').value.trim()!=='执行分区'){el.textContent='先亲手输入确认短语「执行分区」';return;}
+ el.textContent='生成 PE 执行包中…';
+ try{
+  const d=await (await api('/api/partition/prepare-pe',{method:'POST',
+   body:JSON.stringify({...gateBody(),confirm:true,confirm_phrase:'执行分区'})})).json();
+  el.textContent=d.error?('不行：'+d.error):(`✅ ${d.note}\n执行包：${d.package}\n计划：${d.plan_id}`);
+ }catch(e){el.textContent='请求失败：'+e.message;}
+}
+loadLayout();
+
+/* super cleanup + rogue deep cleanup */
+function superGates(){return {confirm:true,super_grant:$('superGrant').checked,
+ second_confirm:$('superSecond').checked,confirm_phrase:$('superPhrase').value.trim(),
+ force_kill_processes:$('superForceKill').checked};}
+function superGateCheck(){const g=superGates();
+ if(!g.super_grant)return '还没勾选「授予最高权限」——没授权不清';
+ if(!g.second_confirm)return '还没勾选「二次确认」';
+ if(g.confirm_phrase!=='超级清理')return '确认短语不对：必须亲手输入「超级清理」';
+ return '';}
+function superPathList(){return $('superPaths').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);}
+function showSuper(id,d){const el=$(id);el.classList.remove('hide');
+ el.textContent=typeof d==='string'?d:JSON.stringify(d,null,1);}
+async function superPlan(){const paths=superPathList();
+ if(!paths.length)return showSuper('superResult','先填写要删的文件路径，一行一个');
+ const d=await (await api('/api/super-cleanup/plan',{method:'POST',body:JSON.stringify({paths})})).json();
+ showSuper('superResult',d.error?('计划失败：'+d.error):
+  `🚨 超级清理计划（还没删）：可强删 ${d.would_delete.length} 个共 ${fmt(d.would_free_bytes)}，拒绝 ${d.refused.length} 个。管理员：${d.admin?'是':'否（系统文件需先提权）'}\n`+
+  d.would_delete.map(x=>`[${x.warning}] ${x.path}（${x.verdict}）`).join('\n')+
+  (d.refused.length?'\n拒绝：\n'+d.refused.map(x=>x.path+' — '+x.reason).join('\n'):''));}
+async function superElevate(){if(!$('superGrant').checked)return showSuper('superResult','先勾选「授予最高权限」再提权');
+ const d=await (await api('/api/super-cleanup/elevate',{method:'POST',
+  body:JSON.stringify({confirm:true,super_grant:true})})).json();
+ showSuper('superResult',d.error?('提权失败：'+d.error):(d.note||'已是管理员权限'));}
+async function superExec(){const bad=superGateCheck();
+ if(bad)return showSuper('superResult','⚠️ '+bad);
+ const paths=superPathList();if(!paths.length)return showSuper('superResult','先填写要删的文件路径');
+ showWarn('🚨 超级清理，最后确认',
+  `<p>将以最高权限强删 <b>${paths.length} 个文件</b>（含系统/重要文件），${$('superForceKill').checked?'占用进程会被强制关闭，':''}不可恢复。</p><p class="path">${paths.map(esc).join('<br>')}</p>`,
+  [{label:'取消，不删',ghost:true,fn:null},
+   {label:'确认超级清理',fn:async()=>{
+     showSuper('superResult','超级清理中…');
+     const d=await (await api('/api/super-cleanup',{method:'POST',
+      body:JSON.stringify({...superGates(),paths})})).json();
+     showSuper('superResult',d.error?('超级清理失败：'+d.error):
+      `已强删 ${d.deleted} 个，释放 ${fmt(d.freed_bytes)}；强制关闭进程 ${d.killed_processes.filter(k=>k.killed).length} 个；跳过/失败 ${d.skipped.length} 个`+
+      (d.skipped.length?'\n'+d.skipped.map(x=>x.path+' — '+x.why).join('\n'):'')+
+      (d.needs_elevation?'\n⚠️ 有文件需管理员提权：点「管理员提权（UAC）」后重试':'')+`\n日志：${d.log}`);}}]);}
+let rogueItems=[];
+const ROGUE_LABEL={file:'文件',registry:'注册表',service:'服务',driver:'驱动',task:'计划任务',startup:'启动项',process:'进程'};
+async function rogueScan(){$('rogueScanBtn').disabled=true;$('rogueMsg').textContent='全盘深扫中…';
+ try{const kw=$('rogueKw').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const roots=$('rogueRoots').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const d=await (await api('/api/rogue-scan',{method:'POST',
+   body:JSON.stringify({keywords:kw,roots})})).json();
+  if(d.error)throw Error(d.error);
+  rogueItems=d.items;rogueItems.forEach(x=>x._checked=false);
+  $('rogueMsg').textContent=`扫到 ${d.items.length} 项（文件 ${d.file_count} 个共 ${fmt(d.total_bytes)}）：`+
+   Object.entries(d.by_kind).map(([k,v])=>(ROGUE_LABEL[k]||k)+' '+v).join('、');
+  renderRogue();
+ }catch(e){$('rogueMsg').textContent='深扫失败：'+e.message;}
+ $('rogueScanBtn').disabled=false;}
+function renderRogue(){$('rogueRows').innerHTML=rogueItems.map((x,i)=>
+ `<tr><td><input type="checkbox" class="roguepick" data-i="${i}" ${x._checked?'checked':''}></td>
+  <td><span class="tag sys">${esc(ROGUE_LABEL[x.kind]||x.kind)}</span></td>
+  <td>${esc(x.path||x.name||x.key||'')}</td>
+  <td>${esc(x.detail||x.reason||'')}${x.size?' · '+fmt(x.size):''}</td></tr>`).join('');
+ document.querySelectorAll('.roguepick').forEach(p=>p.onchange=()=>{
+  rogueItems[p.dataset.i]._checked=p.checked;rogueSelInfo();});rogueSelInfo();}
+function rogueSelInfo(){const s=rogueItems.filter(x=>x._checked);
+ $('rogueSel').textContent=`已勾 ${s.length} / ${rogueItems.length} 项`;}
+function rogueTick(on){rogueItems.forEach(x=>x._checked=on);renderRogue();}
+async function rogueExec(){const bad=superGateCheck();
+ if(bad)return showSuper('rogueResult','⚠️ '+bad+'（授权在下方授权区勾选）');
+ const items=rogueItems.filter(x=>x._checked).map(({_checked,...x})=>x);
+ if(!items.length)return showSuper('rogueResult','先深扫并勾选要强卸的项');
+ showWarn('🚨 强卸流氓软件，最后确认',
+  `<p>将强卸勾选的 <b>${items.length} 项</b>：杀进程、停/禁用/删服务驱动、删计划任务/启动项/注册表残留、强删文件，不可恢复。</p>`,
+  [{label:'取消',ghost:true,fn:null},
+   {label:'确认强卸',fn:async()=>{
+     showSuper('rogueResult','强卸中…');
+     const d=await (await api('/api/rogue-cleanup',{method:'POST',
+      body:JSON.stringify({...superGates(),items})})).json();
+     showSuper('rogueResult',d.error?('强卸失败：'+d.error):
+      `完成 ${d.done.length} 项，失败 ${d.failed.length} 项`+
+      (d.failed.length?'\n失败：\n'+d.failed.map(x=>(x.item.path||x.item.name||x.item.key)+' — '+x.why).join('\n'):'')+
+      (d.hint?'\n'+d.hint:'')+`\n日志：${d.log}`);}}]);}
+
+let swItems=[];
+async function swScan(){$('swScanBtn').disabled=true;$('swMsg').textContent='扫描已装软件中…';
+ try{const d=await (await api('/api/installed-software',{method:'POST',body:'{}'})).json();
+  if(d.error)throw Error(d.error);
+  swItems=d.software||[];swItems.forEach(x=>x._checked=false);
+  $('swMsg').textContent=d.supported?`共 ${swItems.length} 个已装软件，勾选要清理的`:(d.reason||'不支持');
+  sortSw();
+ }catch(e){$('swMsg').textContent='扫描失败：'+e.message;}
+ $('swScanBtn').disabled=false;}
+function sortSw(){const v=$('swSort').value;
+ if(v==='size')swItems.sort((a,b)=>(b.size_kb||0)-(a.size_kb||0));
+ else if(v==='name')swItems.sort((a,b)=>(a.name||'').localeCompare(b.name||'','zh'));
+ renderSw();}
+function renderSw(){const q=($('swFilter').value||'').toLowerCase();
+ const rows=swItems.map((x,i)=>({x,i}))
+  .filter(({x})=>(SETTINGS.show_system_components||!x.system_component)&&
+   (!q||((x.name||'')+' '+(x.publisher||'')).toLowerCase().includes(q)));
+ $('swRows').innerHTML=rows.map(({x,i})=>`<tr><td><input type="checkbox" class="swpick" data-i="${i}" ${x._checked?'checked':''}></td>
+  <td>${x.icon_path?`<img class="swimg" loading="lazy" alt="" src="/api/software-icon?token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(x.icon_path)}" onerror="this.outerHTML='<span class=swico>'+'${esc((x.name||'?').slice(0,1))}'+'</span>'">`:`<span class="swico">${esc((x.name||'?').slice(0,1))}</span>`}<b>${esc(x.name||'')}</b>${x.system_component?' <span class="tag sys">系统组件</span>':''}</td>
+  <td>${esc(x.publisher||'')}</td>
+  <td>${x.size_kb?fmt(x.size_kb*1024):'—'}</td><td class="pathcell">${esc(x.install_location||'')}</td><td>${esc(x.version||'')}</td></tr>`).join('');
+ $('swShow').textContent=`显示 ${rows.length} / ${swItems.length} 个软件`+
+  (SETTINGS.show_system_components?'':'（系统组件已在设置里隐藏）');
+ const all=$('swAll');if(all)all.checked=rows.length>0&&rows.every(({x})=>x._checked);
+ document.querySelectorAll('.swpick').forEach(p=>p.onchange=()=>{
+  swItems[p.dataset.i]._checked=p.checked;swSelInfo();});swSelInfo();}
+function swSelInfo(){const s=swItems.filter(x=>x._checked);
+ const bytes=s.reduce((a,x)=>a+(x.size_kb||0)*1024,0);
+ $('swSel').textContent=`已选 ${s.length} / ${swItems.length} 项`;
+ $('swSelTop').textContent=`已选 ${s.length} 项`;
+ $('swFree').textContent=`预计释放 ${fmt(bytes)}`;
+ $('swCount').textContent=`共检测到 ${swItems.length} 个软件 · 勾选哪个深度清理哪个`;}
+function swTick(on){swItems.forEach(x=>x._checked=on);renderSw();}
+function swTickVisible(on){const q=($('swFilter').value||'').toLowerCase();
+ swItems.forEach(x=>{const vis=(SETTINGS.show_system_components||!x.system_component)&&
+  (!q||((x.name||'')+' '+(x.publisher||'')).toLowerCase().includes(q));
+  if(vis)x._checked=on;});renderSw();}
+async function swExec(){const bad=superGateCheck();
+ if(bad)return showSuper('swResult','⚠️ '+bad+'（授权在下方授权区勾选）');
+ const software=swItems.filter(x=>x._checked).map(({_checked,...x})=>x);
+ if(!software.length)return showSuper('swResult','先扫描并勾选要深度清理的软件');
+ showWarn('🚨 深度清理软件，最后确认',
+  `<p>将深度清理勾选的 <b>${software.length} 个软件</b>：${software.map(x=>esc(x.name)).join('、')}</p><p>删注册表卸载项、强删安装目录、清服务/驱动/任务/启动残留，不可恢复。</p>`,
+  [{label:'取消',ghost:true,fn:null},
+   {label:'确认清理',fn:async()=>{
+     showSuper('swResult','深度清理中…');
+     const d=await (await api('/api/software-cleanup',{method:'POST',
+      body:JSON.stringify({...superGates(),software})})).json();
+     showSuper('swResult',d.error?('清理失败：'+d.error):
+      `完成 ${d.done.length} 项，失败 ${d.failed.length} 项（共 ${d.item_count} 项）`+
+      (d.failed.length?'\n失败：\n'+d.failed.map(x=>(x.item.path||x.item.name||x.item.key)+' — '+x.why).join('\n'):'')+
+      (d.hint?'\n'+d.hint:'')+`\n日志：${d.log}`);
+     if(!d.error)swScan();}}]);}
+
+
+/* ===== Settings / Help / Logs / disk pill (real panels) ===== */
+let SETTINGS={default_scan_mode:'quick',default_expand_gb:50,auto_health:false,
+ show_system_components:true,confirm_cleanup:true,log_tail_lines:200};
+function applySettings(){
+ const m=document.querySelector(`input[name=mode][value="${SETTINGS.default_scan_mode}"]`);
+ if(m)m.checked=true;
+ $('amount').value=SETTINGS.default_expand_gb;
+ $('amountSlider').value=Math.min(+$('amountSlider').max||100,SETTINGS.default_expand_gb);
+ if(swItems.length)renderSw();
+ render();
+}
+async function loadSettings(){
+ try{const d=await (await api('/api/settings')).json();
+  if(d.settings)SETTINGS={...SETTINGS,...d.settings};}catch(e){}
+ applySettings();
+}
+function showPanel(title,body,btns){
+ $('panelTitle').textContent=title;$('panelBody').innerHTML=body;
+ $('panelBtns').innerHTML=(btns||[{label:'关闭',fn:null}]).map((b,i)=>
+  `<button type="button" class="${b.ghost?'ghost':''}" data-panel-btn="${i}">${esc(b.label)}</button>`).join('');
+ [...$('panelBtns').querySelectorAll('button')].forEach((el,i)=>el.onclick=()=>{
+  closePanel();if(btns&&btns[i]&&btns[i].fn)btns[i].fn();});
+ $('panelBg').classList.remove('hide');
+}
+function closePanel(){$('panelBg').classList.add('hide');}
+async function openSettings(){
+ await loadSettings();
+ const ck=v=>v?'checked':'';
+ showPanel('⚙️ 设置',`
+  <p class="sub">保存后立即生效，并写入本机 sharkdisk-data/settings.json，下次打开还在。</p>
+  <div class="setrow"><label>默认扫描方式</label><select id="setMode">
+   <option value="quick" ${SETTINGS.default_scan_mode==='quick'?'selected':''}>快速扫描</option>
+   <option value="deep" ${SETTINGS.default_scan_mode==='deep'?'selected':''}>深度扫描</option>
+   <option value="full" ${SETTINGS.default_scan_mode==='full'?'selected':''}>全盘扫描</option></select></div>
+  <div class="setrow"><label>一键扩盘默认大小 GB</label>
+   <input type="number" id="setGb" min="1" max="1000" value="${SETTINGS.default_expand_gb}"></div>
+  <div class="setrow"><label>打开健康页自动检查</label>
+   <input type="checkbox" id="setAutoHealth" ${ck(SETTINGS.auto_health)}><span class="sub">切到健康检查页时自动读 SMART（只读）</span></div>
+  <div class="setrow"><label>超级清理显示系统组件</label>
+   <input type="checkbox" id="setShowSys" ${ck(SETTINGS.show_system_components)}><span class="sub">关掉后软件列表隐藏系统组件</span></div>
+  <div class="setrow"><label>清理前二次确认</label>
+   <input type="checkbox" id="setConfirm" ${ck(SETTINGS.confirm_cleanup)}><span class="sub">点「开始清理」时先弹确认</span></div>
+  <div class="setrow"><label>操作日志显示行数</label>
+   <input type="number" id="setLogTail" min="20" max="2000" value="${SETTINGS.log_tail_lines}"></div>
+  <p class="sub" id="setMsg"></p>`,
+  [{label:'取消',ghost:true,fn:null},{label:'保存设置',fn:saveSettings}]);
+}
+async function saveSettings(){
+ const body={settings:{default_scan_mode:$('setMode').value,
+  default_expand_gb:+$('setGb').value,auto_health:$('setAutoHealth').checked,
+  show_system_components:$('setShowSys').checked,
+  confirm_cleanup:$('setConfirm').checked,log_tail_lines:+$('setLogTail').value}};
+ try{
+  const d=await (await api('/api/settings',{method:'POST',body:JSON.stringify(body)})).json();
+  if(d.error)throw Error(d.error);
+  SETTINGS={...SETTINGS,...d.settings};applySettings();stamp();
+  showWarn('✅ 设置已保存',`<p>已写入 ${esc(d.path||'settings.json')}，立即生效。</p>`,
+   [{label:'知道了',fn:null}]);
+ }catch(e){
+  showWarn('设置保存失败',`<p>${esc(e.message)}</p>`,[{label:'知道了',fn:null}]);}
+}
+function gotoTab(k){closePanel();
+ const t=document.querySelector(`.tab[data-t="${k}"]`);if(t)t.click();}
+function openHelp(){
+ showPanel('❓ 帮助中心',`
+  <div class="helpsec"><b>🧹 扫盘清理</b><p class="sub">选扫描范围和磁盘，点开始扫描；结果逐个文件勾选，自动勾的都是不重要的缓存。勾到重要文件会弹窗警告并自动取消。系统垃圾要在下方逐项勾选授予权限，没勾不清。</p>
+  <button type="button" class="ghost" data-action="help-goto-scan" onclick="gotoTab('scan')">去扫盘清理</button></div>
+  <div class="helpsec"><b>❤️ 健康检查</b><p class="sub">只读：评分、SMART、温度、磨损、通电次数/时长、累计读写量、坏道抽检。读不到显示「未暴露」，不编 0。坏道检测只读不写，可取消。</p>
+  <button type="button" class="ghost" data-action="help-goto-health" onclick="gotoTab('health')">去健康检查</button></div>
+  <div class="helpsec"><b>▦ 分区调整</b><p class="sub">分区条点哪段就选哪个为扩盘目标；滑杆拖大小。16 个功能卡点开填参数先生成计划（不执行）。真执行走 PE：备份、关快速启动、输入「执行分区」、生成执行包后重启进 PE。D 盘不可移动文件会限制可让出空间，计划会如实报错。</p>
+  <button type="button" class="ghost" data-action="help-goto-part" onclick="gotoTab('part')">去分区调整</button></div>
+  <div class="helpsec"><b>⚡ 超级清理</b><p class="sub">已装软件全列表勾选深度清理，真实图标、搜索、排序。下方授权区四项全满足才能执行；关键词深扫可扫 360/2345 等残留。强删不可恢复，系统组件慎清。</p>
+  <button type="button" class="ghost" data-action="help-goto-super" onclick="gotoTab('super')">去超级清理</button></div>
+  <div class="helpsec"><b>🛡 安全</b><p class="sub">普通清理只删判定不重要的缓存；分区先计划后 PE；超级清理要最高权限+二次确认+亲手输入短语。所有删除写操作日志，右下角可看。</p>
+  <button type="button" class="ghost" data-action="help-goto-logs" onclick="closePanel();openLogs()">看操作日志</button>
+  <button type="button" class="ghost" data-action="help-goto-settings" onclick="closePanel();openSettings()">打开设置</button></div>`,
+  [{label:'知道了',fn:null}]);
+}
+let logFiles=[];
+async function openLogs(){
+ showPanel('📋 操作日志','<p class="sub">读取中…</p>',[{label:'关闭',fn:null}]);
+ try{
+  const d=await (await api('/api/logs')).json();
+  if(d.error)throw Error(d.error);
+  logFiles=d.files||[];
+  if(!logFiles.length){
+   $('panelBody').innerHTML=`<p>还没有日志文件。</p><p class="sub">日志目录：${esc(d.data_dir||'')}。做过清理/超级清理后，这里会显示 cleanup.log 等，每次删除/跳过/失败都有时间记录。</p>`;
+   return;
+  }
+  $('panelBody').innerHTML=`
+   <div class="setrow"><label>日志文件</label><select id="logSel" onchange="renderLog()">${
+    logFiles.map((f,i)=>`<option value="${i}">${esc(f.name)} · ${fmt(f.bytes||0)} · 共 ${f.total_lines??'?'} 行</option>`).join('')}</select>
+   <button type="button" class="ghost" data-action="logs-refresh" onclick="openLogs()">刷新</button></div>
+   <p class="sub" id="logMeta"></p><pre class="logpre" id="logPre"></pre>`;
+  renderLog();stamp();
+ }catch(e){$('panelBody').innerHTML='<p>读日志失败：'+esc(e.message)+'</p>';}
+}
+function renderLog(){
+ const f=logFiles[+$('logSel').value];if(!f)return;
+ $('logMeta').textContent=`${f.path||''} · 显示最后 ${(f.lines||[]).length} 行`;
+ $('logPre').textContent=(f.lines||[]).join('\n')||'(空)';
+ $('logPre').scrollTop=$('logPre').scrollHeight;
+}
+async function diskPill(){
+ if(!disks.length)await loadLayout();
+ if(!disks.length){
+  showPanel('▭ 磁盘','<p>还没读到磁盘布局。</p><p class="sub">点刷新重试，或去分区调整页看报错。</p>',
+   [{label:'去分区调整',fn:()=>gotoTab('part')},{label:'刷新布局',fn:()=>loadLayout()}]);
+  return;
+ }
+ const rows=disks.map(x=>{
+  const free=x.partitions.reduce((a,p)=>a+Math.max(0,(p.size_gb||0)-(p.used_gb||0)),0);
+  const cur=curDisk&&x.number===curDisk.number;
+  return `<div class="setrow"><span style="flex:1"><b>磁盘 ${x.number}：${esc(x.model||'')}</b><br>
+   <span class="sub">${fmt(x.size_bytes)} · ${esc(x.partition_style||'')} · ${x.partitions.length} 个分区 · 可用约 ${free.toFixed(1)} GB${cur?' · 当前':''}</span></span>
+   <button type="button" class="${cur?'':'ghost'}" data-action="disk-select-${x.number}" onclick="selectDisk(${x.number})">${cur?'当前磁盘':'切换到此盘'}</button></div>`;}).join('');
+ showPanel('▭ 磁盘',rows+'<p class="sub">切换后分区页、扩盘供体/目标都按这块盘算。</p>',
+  [{label:'刷新布局',ghost:true,fn:()=>loadLayout()},
+   {label:'去分区调整',fn:()=>gotoTab('part')},{label:'关闭',fn:null}]);
+}
+function selectDisk(n){
+ $('diskSel').value=n;pickDisk();closePanel();stamp();
+ if(curTab!=='part')gotoTab('part');
+}
+function partDetails(){
+ if(!curDisk||!parts.length){
+  showPanel('分区详情','<p>先刷新真机布局。</p>',
+   [{label:'刷新布局',fn:()=>loadLayout()},{label:'关闭',fn:null}]);return;}
+ const rows=parts.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.size.toFixed(2)} GB</td>
+  <td>${p.used.toFixed(1)} GB</td><td>${Math.max(0,p.size-p.used).toFixed(1)} GB</td>
+  <td>${esc(p.role||p.label||'')}</td>
+  <td><button type="button" class="ghost" data-action="part-pick" onclick="pickPartTarget('${esc(p.ref)}')">选为目标</button></td></tr>`).join('');
+ showPanel(`分区详情 · 磁盘 ${curDisk.number} ${esc(curDisk.model||'')}`,
+  `<div style="overflow:auto"><table><thead><tr><th>分区</th><th>大小</th><th>已用</th><th>可用</th><th>类型</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`,
+  [{label:'刷新布局',ghost:true,fn:()=>loadLayout()},{label:'关闭',fn:null}]);
+}
+function pickPartTarget(ref){$('target').value=ref;render();closePanel();
+ $('expandInfo').textContent='已选目标分区，选好供体和大小后点「一键扩盘」生成计划。';}
+function gateStatus(){
+ const miss=[];
+ if(!$('gateBackup').checked)miss.push('勾选已备份');
+ if(!$('gateClean').checked)miss.push('勾选已关快速启动');
+ if($('gatePhrase').value.trim()!=='执行分区')miss.push('输入「执行分区」');
+ $('gateMsg').textContent=miss.length?('还差：'+miss.join('、')+'。满足后点「准备 PE 执行」。')
+  :'✅ 安全门已全部满足，可以点「准备 PE 执行」生成执行包。';
+}
+function featGateStatus(){
+ const el=$('featResult');if(!el)return;
+ const miss=[];
+ if(!$('featBackup').checked)miss.push('已备份');
+ if(!$('featClean').checked)miss.push('已关快速启动');
+ if($('featPhrase').value.trim()!=='执行分区')miss.push('确认短语「执行分区」');
+ el.classList.remove('hide');
+ el.textContent=miss.length?('安全门还差：'+miss.join('、')+'（生成计划不需要，真执行前必须全满足）')
+  :'✅ 安全门已全部满足（生成计划仍不会动磁盘）。';
+}
+function superGateStatus(show){
+ const bad=superGateCheck();
+ $('superGateMsg').textContent=bad?('授权还差：'+bad):'✅ 授权已全部满足，点执行还会最后确认一次。';
+ if(show&&!bad)showSuper('superResult','✅ 授权已全部满足。');
+}
+loadSettings();
+
+stamp();const _h=location.hash.slice(1);if(['scan','health','part','super'].includes(_h))document.querySelector(`.tab[data-t="${_h}"]`).click();
+if(_h==='settings')openSettings();else if(_h==='help')openHelp();
+else if(_h==='logs')openLogs();
+</script></body></html>

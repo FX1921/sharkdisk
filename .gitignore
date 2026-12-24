@@ -1,0 +1,17 @@
+*.dll.bak
+*.exe
+*.img
+*.img.json
+*.journal
+*.pyc
+*.tablebak
+__pycache__/
+disk-audit/
+files.csv
+health.json
+health.md
+report.md
+rust/target/
+sharkdisk-data/
+summary.json
+target/

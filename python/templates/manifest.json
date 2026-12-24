@@ -1,0 +1,29 @@
+{
+  "manifest_version": 1,
+  "templates": {
+    "bcd_migrate_uefi": {
+      "file": "bcd_migrate_uefi.json",
+      "kind": "bcd",
+      "sha256": "1f83e26846a94445fb4a012c125f72176eb4ca69290777651c72f4e85c958cbc",
+      "version": 1
+    },
+    "bcd_uefi_pe": {
+      "file": "bcd_uefi_pe.json",
+      "kind": "bcd",
+      "sha256": "d656c28bf131572aaae59557cb65e2f3580b558209dacbe18932681878a1f25b",
+      "version": 1
+    },
+    "esp_gpt_pe": {
+      "file": "esp_gpt_pe.json",
+      "kind": "esp_layout",
+      "sha256": "37aae23da78909befea7c69ec636b2398afc1047eb9074169e149af75fa4f57c",
+      "version": 1
+    },
+    "esp_mbr_pe": {
+      "file": "esp_mbr_pe.json",
+      "kind": "esp_layout",
+      "sha256": "12cd01b1a0b14f5740e98a0f93d37876006d63dbc2e37d3e733a5603418722bc",
+      "version": 1
+    }
+  }
+}
