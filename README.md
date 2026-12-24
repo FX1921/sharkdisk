@@ -2,6 +2,27 @@
 
 <img src="icon.png" alt="Shark icon" width="96" height="96">
 
+[![License](https://img.shields.io/badge/license-GPL--3.0%20%2B%20Non--Commercial-blue)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-edition-3776AB?logo=python&logoColor=white)](python/)
+[![Rust](https://img.shields.io/badge/Rust-edition-DEA584?logo=rust&logoColor=white)](rust/)
+[![Stars](https://img.shields.io/github/stars/FX1921/sharkdisk?style=social)](https://github.com/FX1921/sharkdisk/stargazers)
+
+![SharkDisk scan & clean](docs/screenshot-main.png)
+
+*Scan & clean home screen (demo drive data).*
+
+| Module | What it does |
+|---|---|
+| 🧹 扫盘清理 Scan & clean | Quick / deep / full scan, importance classification, tick-to-clean with warnings on important files |
+| 🔥 超级清理 Super cleanup | Fourfold-gated force clean + rogue-software deep clean (registry/services/drivers/tasks) |
+| 🩺 健康检查 Health | 0–100 score, SMART table, temperature / wear / power-on hours, surface scan |
+| 🧩 分区调整 Partition | Resize / move / split / merge / clone, one-click expand, system migration |
+| 🤖 MCP | Drive the same engine from AI tools over MCP |
+
+![SharkDisk partition tools](docs/screenshot-partition.png)
+
+*Partition module: one-click expand plus the full tool grid.*
+
 One tool for the whole disk: **fine scan + importance classification +
 tick-to-clean, drive health check, and partition management** — merged
 from [disk-auditor](https://github.com/FX1921/disk-auditor) (scan/health)
